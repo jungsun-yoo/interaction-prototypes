@@ -1,0 +1,38 @@
+/* ════════════════════════════════════════════════════
+   reveal.css — 2장 추천 완료 전환: 추천 아이템(모자 · 신발) 확대 등장 + 빛 · 추천 목록 페이드인
+   로딩 레이어 사라짐은 loading.css, AI 추천 모듈 펼침은 ai-module.css
+   ════════════════════════════════════════════════════ */
+.Screen.is-complete .Hat, .Screen.is-complete .Shoes {
+    animation: ItemOpacity var(--item-reveal-opacity-duration) var(--item-reveal-opacity-easing) both,
+        ItemScale var(--item-reveal-scale-duration) var(--item-reveal-scale-easing) both;
+}
+.Hat { --item-silhouette: url('../img/board/hat.png'); }
+.Shoes { --item-silhouette: url('../img/board/shoes.png'); }
+.Hat::after, .Shoes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(var(--item-reveal-light-angle), transparent 33.333%, #fff 50%, transparent 66.667%) 100% 0 / 300% 100% no-repeat;
+    -webkit-mask: var(--item-silhouette) center / contain no-repeat;
+    mask: var(--item-silhouette) center / contain no-repeat;
+}
+.Screen.is-complete .Hat::after, .Screen.is-complete .Shoes::after {
+    animation: ItemLight var(--item-reveal-light-duration) var(--item-reveal-light-easing) both;
+}
+.Screen.is-complete .RecommendationContent {
+    animation: ItemOpacity var(--item-reveal-opacity-duration) var(--item-reveal-opacity-easing) both;
+}
+@keyframes ItemOpacity { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ItemScale { from { transform: scale(var(--item-reveal-scale-from)); } to { transform: scale(1); } }
+@keyframes ItemLight {
+    0% { background-position: 100% 0; opacity: var(--item-reveal-light-opacity); }
+    99.99% { opacity: var(--item-reveal-light-opacity); }
+    100% { background-position: 0% 0; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen .Hat, .Screen .Shoes, .Screen .Hat::after, .Screen .Shoes::after,
+    .Screen .RecommendationContent { animation: none; }
+}

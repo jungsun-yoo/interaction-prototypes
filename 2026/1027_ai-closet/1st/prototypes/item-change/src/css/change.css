@@ -1,0 +1,108 @@
+/* ════════════════════════════════════════════════════
+   change.css — 핵심: 아이템 변경 전환 (가이드 interaction-guide.md)
+   ① 열림: 바텀시트 올라옴 · 보드가 아이템 썸네일 줄로 축소 · 앱바 위로 · 주변 UI 페이드아웃 (450ms)
+   ② 선택 아이템 빛 반복 · ③ 닫힘: 반대로 (300ms), 주변 UI는 0.1초 뒤 다시 나타남
+   상태 클래스: .Page.is-changing (열림) · .Page.is-closing (닫는 중) · .Page.is-scroll-settled (스크롤 복귀 끝)
+   ════════════════════════════════════════════════════ */
+
+/* ── ① 열림 · 닫힘 ── */
+/* 앱바: 위로 밀려 사라짐 */
+.Appbar { transition: transform var(--bottom-sheet-enter-duration) var(--bottom-sheet-enter-easing); }
+.Page.is-changing .Appbar { transform: translateY(-100%); pointer-events: none; }
+
+/* 주변 UI: 페이드아웃 (보드 도트 · 태그 · 핀 · 다시 추천 · AI 모듈 · 추천 목록) */
+.Board::before,
+.Board-reImage,
+.Board-pin,
+.AISection,
+.RecommendationContent,
+.Board-tagButtons { transition: opacity var(--ui-fade-duration) var(--ui-fade-easing), visibility 0s linear var(--ui-fade-duration); }
+.Page.is-changing .Board::before,
+.Page.is-changing .Board-reImage,
+.Page.is-changing .Board-pin,
+.Page.is-changing .AISection,
+.Page.is-changing .RecommendationContent,
+.Page.is-changing .Board-tagButtons { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* 스크롤: 복귀 중에는 코드 스크롤만 허용하고, 끝나면 위치 고정 (복귀는 src/js/index.js returnScrollToTop) */
+html.is-scroll-locked,
+html.is-scroll-locked body { overflow: hidden; overscroll-behavior: none; }
+.Page.is-changing .Content { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+.Page.is-scroll-settled .Content { overflow: clip; }
+
+/* 보드 축소: 보드 → 위 여백 16 · 높이 122 카드, 아이템 4개 → 68 × 82 한 줄 (간격 4) */
+.BoardSection, .ItemFrames, .ItemFrame, .ItemFrame > .Board-item {
+    transition-property: left, top, width, height;
+    transition-duration: var(--bottom-sheet-enter-duration);
+    transition-timing-function: var(--bottom-sheet-enter-easing);
+}
+.Page.is-changing .BoardSection { left: 16px; top: -52px; width: calc(100% - 32px); height: 122px; }
+.Page.is-changing .ItemFrames { left: calc(50% - 142px); top: 20px; width: 284px; height: 82px; }
+.Page.is-changing .ItemFrame { top: 0; width: 68px; height: 82px; }
+.Page.is-changing .ItemFrame--top { left: 0; }
+.Page.is-changing .ItemFrame--pants { left: 72px; }
+.Page.is-changing .ItemFrame--shoes { left: 144px; }
+.Page.is-changing .ItemFrame--hat { left: 216px; }
+.Page.is-changing .ItemFrame--top > .Board-item { left: 0; top: 6px; width: 68px; height: 69px; }
+.Page.is-changing .ItemFrame--pants > .Board-item { left: 9px; top: 0; width: 51px; height: 82px; }
+.Page.is-changing .ItemFrame--shoes > .Board-item { left: 0; top: 15px; width: 68px; height: 51px; }
+.Page.is-changing .ItemFrame--hat > .Board-item { left: 0; top: 12px; width: 68px; height: 55px; }
+
+/* 바텀시트: 아래 → 위 (top 130), 보드와 같은 시간 · 이징 */
+.BottomSheet { transform: translateY(100%); transition: transform var(--bottom-sheet-enter-duration) var(--bottom-sheet-enter-easing); }
+.BottomSheet.is-open { transform: translateY(0); }
+
+/* 닫는 중: 이동 · 크기는 닫힘 시간 · 이징으로 바로 */
+.Page.is-closing .BottomSheet,
+.Page.is-closing .Appbar,
+.Page.is-closing .BoardSection,
+.Page.is-closing .ItemFrames,
+.Page.is-closing .ItemFrame,
+.Page.is-closing .ItemFrame > .Board-item {
+    transition-duration: var(--bottom-sheet-exit-duration);
+    transition-timing-function: var(--bottom-sheet-exit-easing);
+}
+.Page.is-closing .Content { overflow: hidden; overscroll-behavior: none; touch-action: none; }
+/* 다시 나타날 땐 페이드인 요소만 0.1초 기다림 */
+.Page:not(.is-changing) .Board::before,
+.Page:not(.is-changing) .Board-reImage,
+.Page:not(.is-changing) .Board-pin,
+.Page:not(.is-changing) .AISection,
+.Page:not(.is-changing) .RecommendationContent,
+.Page:not(.is-changing) .Board-tagButtons { transition-delay: var(--ui-restore-delay), var(--ui-restore-delay); }
+
+/* ── ② 선택 아이템 빛: 열림이 끝난 뒤(450ms) 흰 빛이 반복해서 지나감, 아이템 모양으로 마스크 ── */
+.Board-item--top {
+    transform-origin: center;
+}
+.Board-item--top::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--selected-item-light-opacity);
+    background-image: 
+        linear-gradient(
+            var(--selected-item-light-angle), 
+            transparent 33.3333%, 
+            #fff 50%, 
+            transparent 66.6667%
+        );
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    background-repeat: no-repeat;
+    -webkit-mask: var(--selected-item-image) center / contain no-repeat;
+    mask: var(--selected-item-image) center / contain no-repeat;
+
+}
+.Page.is-changing .Board-item--top::after {
+    animation: selectedItemLight var(--selected-item-light-duration) var(--selected-item-light-easing) var(--bottom-sheet-enter-duration) infinite both;
+}
+@keyframes selectedItemLight {
+    0% { background-position: 100% 0;}
+    100% { background-position: 0% 0;}
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Page.is-changing .Board-item--top::after { animation: none; }
+}

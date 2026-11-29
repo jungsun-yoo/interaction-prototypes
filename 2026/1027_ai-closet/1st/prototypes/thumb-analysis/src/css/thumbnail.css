@@ -1,0 +1,126 @@
+/* ════════════════════════════════════════════════════
+   thumbnail.css — 섬네일 (핵심 모션)
+   1. 분석 중: 섬네일 안쪽 테두리를 그라디언트 빛이 계속 돎 (이너글로우)
+   2. 분석 완료: 로딩 이펙트가 사라지고, 완료 이미지가 사선 마스크로 쓸리며 등장 (마스크 진행은 src/js/thumbnail.js)
+   마크업: .ImageThumbnail > .OriginalImage + .CompleteImage + .AILoading > .Effect > .InnerGlow
+   ════════════════════════════════════════════════════ */
+:root {
+    /* 섬네일 */
+    --thumbnail-width: 72px;
+    --thumbnail-height: 86px;
+    --thumbnail-radius: 4px;
+
+    /* 1. 분석 중 그라디언트 (이너글로우) */
+    --ai-effect-color-1: #86baff;
+    --ai-effect-color-2: #e476ff;
+    --ai-effect-color-3: #878fff;
+    --inner-glow-width: 6px;      /* 글로우 두께 */
+    --inner-glow-blur: 6px;       /* 섬네일 기준 번짐 */
+    --inner-glow-opacity: 0.75;   /* 글로우 투명도 */
+    --inner-glow-duration: 4s;    /* 한 바퀴 회전 시간 (linear 무한) */
+
+    /* 2. 분석 완료 교체 */
+    --loading-fade-duration: 400ms;   /* 원본 섬네일 + 이너글로우가 사라지는 시간 */
+    --loading-fade-easing: var(--mds-motion-ease);   /* 공통 mds-motion.css: cubic-bezier(.25, .1, .25, 1) */
+    --image-mask-duration: 600ms;     /* 완료 이미지 사선 등장 시간 */
+    --image-mask-angle: 105deg;       /* 사선 방향 (linear-gradient 각도) */
+    --image-mask-easing: var(--mds-motion-power1-easeInOut);   /* 공통 mds-motion.css: cubic-bezier(.33, 0, .67, 1) */
+}
+
+.ImageThumbnail {
+    position: relative;
+    flex: none;
+    width: var(--thumbnail-width);
+    height: var(--thumbnail-height);
+    overflow: hidden;
+    border-radius: var(--thumbnail-radius);
+}
+
+.ImageThumbnail img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ---------- 1. 분석 중 그라디언트 (이너글로우) ---------- */
+.AILoading,
+.Effect,
+.InnerGlow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+.AILoading,
+.Effect {
+    overflow: hidden;
+}
+
+@property --inner-glow-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 180deg;
+}
+
+.InnerGlow {
+    filter: blur(var(--inner-glow-blur));
+    opacity: var(--inner-glow-opacity);
+}
+
+/* 섬네일 테두리 안쪽 두께만큼만 남긴 conic 그라디언트 링이 180° → 540° 회전 */
+.InnerGlow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--inner-glow-width);
+    background: conic-gradient(from var(--inner-glow-angle), var(--ai-effect-color-1) 0deg, var(--ai-effect-color-2) 90deg, var(--ai-effect-color-3) 225deg, var(--ai-effect-color-1) 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: InnerGlowRotate var(--inner-glow-duration) linear infinite;
+}
+
+@keyframes InnerGlowRotate {
+    from { --inner-glow-angle: 180deg; }
+    to { --inner-glow-angle: 540deg; }
+}
+
+/* ---------- 2. 분석 완료 교체 ---------- */
+/* 원본 섬네일 + 이너글로우: 페이드아웃 */
+.OriginalImage,
+.AILoading { transition: opacity var(--loading-fade-duration) var(--loading-fade-easing); }
+.is-revealing .OriginalImage,
+.is-revealing .AILoading { opacity: 0; }
+.is-complete .AILoading { display: none; }
+.is-complete .InnerGlow::before { animation: none; }
+
+/* 완료 이미지: 원본 위에 겹쳐 두고, 사선 마스크 경계(--reveal-edge)가 지나가며 드러남
+   --reveal-edge · --reveal-feather 는 thumbnail.js 가 섬네일 크기·각도로 계산해 넣고 --reveal-edge 를 애니메이션 */
+@property --reveal-edge {
+    syntax: '<length>';
+    inherits: false;
+    initial-value: 0px;
+}
+.ImageThumbnail .CompleteImage { position: absolute; inset: 0; opacity: 0; }
+.is-revealing .CompleteImage { opacity: 1; }
+.CompleteImage.is-masking {
+    --reveal-mask: linear-gradient(var(--image-mask-angle), #000 calc(var(--reveal-edge) - var(--reveal-feather) / 2), transparent calc(var(--reveal-edge) + var(--reveal-feather) / 2));
+    -webkit-mask-image: var(--reveal-mask);
+    mask-image: var(--reveal-mask);
+}
+
+/* 다시 재생할 때 초기 로딩 상태로 즉시 돌아감 */
+.is-resetting .OriginalImage,
+.is-resetting .AILoading { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .InnerGlow::before {
+        animation: none;
+        --inner-glow-angle: 180deg;
+    }
+    .OriginalImage,
+    .AILoading { transition: none; }
+}

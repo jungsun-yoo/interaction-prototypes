@@ -1,0 +1,221 @@
+/* ════════════════════════════════════════════════════
+   layout.css — 화면 배치 · 하단 버튼
+   섬네일 모션은 thumbnail.css, 스켈레톤은 skeleton.css, 버튼 로딩 아이콘은 공통 컴포넌트 ../src/components/DynamicLoading (무신사 다이나믹 로딩)
+   폰 크기 · 상태바 · 하단 안전영역 · body 는 공통(common.css .phone · .status-bar · --safe-area-bottom)
+   ════════════════════════════════════════════════════ */
+:root {
+    /* 분석 시간 (프로토타입): 하단 버튼 0 → 100% 진행 후 자동 완료. 인덱스 옵션 '분석 시간'(1~10초)으로 바꿀 수 있음 (src/js/options.js) */
+    --analysis-loading-duration: 4s;
+}
+
+img {
+    display: block;
+}
+
+.Screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--status-bar-h);
+    overflow: hidden;
+    background: #fff;
+}
+
+.AppBar {
+    z-index: 2;
+    display: flex;
+    flex: 0 0 52px;
+    align-items: center;
+    justify-content: space-between;
+    background: #f5f5f5;
+}
+
+.AppBar img {
+    object-fit: contain;
+}
+
+.Content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+/* 제공된 이미지는 타이틀의 내부 여백을 포함합니다. */
+.TitleSection img {
+    width: 360px;
+    max-width: 100%;
+    height: auto;
+}
+
+.TitleContent {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+}
+
+.Checkbox {
+    flex: none;
+    width: 16px;
+    height: 16px;
+}
+
+.Divider {
+    padding: 4px 16px;
+}
+
+.Divider::after {
+    content: "";
+    display: block;
+    height: 1px;
+    background: rgb(138 138 138 / 0.1);
+}
+
+.List {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 8px 0;
+    list-style: none;
+}
+
+.ListItem {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 16px;
+}
+
+.Loading {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 12px;
+}
+
+/* 아이템 정보 자리: 스켈레톤(skeleton.css)과 완료 정보가 같은 자리에 겹침 */
+.ItemInfo {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: var(--thumbnail-height);
+    overflow: hidden;
+}
+
+.CompleteInfo {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+}
+
+.CompleteInfo img { position: absolute; top: 0; height: 86px; max-width: none; object-fit: contain; }
+.CompleteInfo-content { left: 0; width: 235px; }
+.CompleteInfo-button { right: 0; width: 58px; }
+
+.ButtonFloating {
+    z-index: 2;
+    flex: none;
+    background: rgb(255 255 255 / 0.8);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.btnArea {
+    display: flex;
+    justify-content: center;
+    padding: 12px 16px;
+}
+
+.Button {
+    width: 100%;
+    max-width: 600px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    appearance: none;
+    background: transparent;
+    color: #fff;
+    opacity: 1;
+    font: inherit;
+}
+
+.btnBg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    padding: 12px 16px;
+    border-radius: 4px;
+    background: #000;
+}
+
+.ButtonLabel {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.HomeIndicator {
+    position: relative;
+    height: var(--safe-area-bottom);
+}
+
+.HomeIndicator-bar {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    width: 134px;
+    height: 5px;
+    border-radius: 100px;
+    background: #2a2a2a;
+    transform: translateX(-50%);
+}
+
+/* 1차 공유의 완료 버튼 스타일: 세 번째 아이템 아래에서 완료와 다시 재생을 실행합니다. */
+.CompleteTrigger {
+    display: block;
+    margin: 0 auto 16px;
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 1px solid #111;
+    border-radius: 6px;
+    background: #111;
+    color: #fff;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.CompleteTrigger:focus-visible {
+    outline: 2px solid #659eff;
+    outline-offset: 3px;
+}
+
+.CompleteTrigger:disabled {
+    opacity: .4;
+    cursor: default;
+}
+
+/* 인덱스 안에서는 인덱스 옵션 카드의 [로딩 완료]·[다시 재생]을 쓰므로 화면 안 버튼 숨김 (data-in-index: src/js/options.js) */
+:root[data-in-index] .CompleteTrigger {
+    display: none;
+}
+
+/* 실제 폰(터치 기기)은 진짜 홈 인디케이터가 있으므로 그림은 숨기고 안전영역만 비움 */
+@media (hover: none), (pointer: coarse) {
+    .HomeIndicator-bar {
+        display: none;
+    }
+}
+
+[hidden] { display: none !important; }
+.is-complete .dynamicLoading * { animation: none; }   /* 완료 후 버튼 로딩 아이콘 정지 */

@@ -1,0 +1,124 @@
+/* ════════════════════════════════════════════════════
+   loading.css — 이미지 생성 로딩 (이미지 영역 250×300)
+   ① 도트 구름: 고정된 도트 배경 위로 두 개의 구름 마스크가 떠다니며 도트가 보였다 사라짐
+   ② 로딩 문구: 문구 뒤 흰 타원 보호영역 + 빛이 지나감 (AI 아이콘은 공통 컴포넌트 ../src/components/IconAILoading)
+   ③ 완료: 로딩 효과 페이드아웃 · 완성 이미지 사선 마스크 등장
+   ════════════════════════════════════════════════════ */
+
+/* ── ① 도트 구름 ─────────────────────────────────────── */
+/* 구름 좌표·크기·농도를 연속 보간합니다. 도트 배경 자체는 움직이지 않습니다. */
+@property --cloud-1-x { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --cloud-1-y { syntax: "<percentage>"; inherits: false; initial-value: 22%; }
+@property --cloud-1-sx { syntax: "<number>"; inherits: false; initial-value: 1.1; }
+@property --cloud-1-sy { syntax: "<number>"; inherits: false; initial-value: 0.85; }
+@property --cloud-1-alpha { syntax: "<number>"; inherits: false; initial-value: 0.9; }
+@property --cloud-2-x { syntax: "<percentage>"; inherits: false; initial-value: 79%; }
+@property --cloud-2-y { syntax: "<percentage>"; inherits: false; initial-value: 76%; }
+@property --cloud-2-sx { syntax: "<number>"; inherits: false; initial-value: 0.85; }
+@property --cloud-2-sy { syntax: "<number>"; inherits: false; initial-value: 1.2; }
+@property --cloud-2-alpha { syntax: "<number>"; inherits: false; initial-value: 0.65; }
+
+.DotLoading {
+    background-image: radial-gradient(circle, var(--dot-color) calc(var(--dot-size) / 2), transparent calc(var(--dot-size) / 2 + 0.1px));
+    background-size: var(--dot-spacing) var(--dot-spacing);
+    background-position: -1px 0;
+    /* 두 마스크를 더해서 겹치는 곳도 자연스럽게 보이게 합니다. */
+    --cloud-masks:
+        radial-gradient(ellipse calc(var(--dot-cloud-1-radius-x) * var(--cloud-1-sx)) calc(var(--dot-cloud-1-radius-y) * var(--cloud-1-sy)) at var(--cloud-1-x) var(--cloud-1-y),
+            rgb(0 0 0 / calc(var(--dot-cloud-1-opacity) * var(--cloud-1-alpha))) var(--dot-cloud-solid-stop),
+            rgb(0 0 0 / calc(var(--dot-cloud-1-opacity) * var(--cloud-1-alpha) * 0.5)) var(--dot-cloud-soft-stop), transparent 100%),
+        radial-gradient(ellipse calc(var(--dot-cloud-2-radius-x) * var(--cloud-2-sx)) calc(var(--dot-cloud-2-radius-y) * var(--cloud-2-sy)) at var(--cloud-2-x) var(--cloud-2-y),
+            rgb(0 0 0 / calc(var(--dot-cloud-2-opacity) * var(--cloud-2-alpha))) var(--dot-cloud-solid-stop),
+            rgb(0 0 0 / calc(var(--dot-cloud-2-opacity) * var(--cloud-2-alpha) * 0.5)) var(--dot-cloud-soft-stop), transparent 100%);
+    -webkit-mask-image: var(--cloud-masks);
+    mask-image: var(--cloud-masks);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+    animation:
+        DotCloudOne var(--dot-cloud-1-duration) var(--dot-cloud-easing) var(--dot-cloud-1-delay) infinite,
+        DotCloudTwo var(--dot-cloud-2-duration) var(--dot-cloud-easing) var(--dot-cloud-2-delay) infinite;
+}
+
+@keyframes DotCloudOne {
+    0%, 100% { --cloud-1-x: 20%; --cloud-1-y: 22%; --cloud-1-sx: 1.1; --cloud-1-sy: 0.85; --cloud-1-alpha: 0.9; }
+    17% { --cloud-1-x: 57%; --cloud-1-y: 17%; --cloud-1-sx: 0.82; --cloud-1-sy: 1.18; --cloud-1-alpha: 0.6; }
+    39% { --cloud-1-x: 81%; --cloud-1-y: 49%; --cloud-1-sx: 1.22; --cloud-1-sy: 0.78; --cloud-1-alpha: 0.96; }
+    62% { --cloud-1-x: 52%; --cloud-1-y: 81%; --cloud-1-sx: 0.88; --cloud-1-sy: 1.2; --cloud-1-alpha: 0.7; }
+    84% { --cloud-1-x: 16%; --cloud-1-y: 62%; --cloud-1-sx: 1.16; --cloud-1-sy: 0.92; --cloud-1-alpha: 0.84; }
+}
+
+@keyframes DotCloudTwo {
+    0%, 100% { --cloud-2-x: 79%; --cloud-2-y: 76%; --cloud-2-sx: 0.85; --cloud-2-sy: 1.2; --cloud-2-alpha: 0.65; }
+    23% { --cloud-2-x: 83%; --cloud-2-y: 28%; --cloud-2-sx: 1.18; --cloud-2-sy: 0.82; --cloud-2-alpha: 0.95; }
+    46% { --cloud-2-x: 41%; --cloud-2-y: 15%; --cloud-2-sx: 0.9; --cloud-2-sy: 1.16; --cloud-2-alpha: 0.55; }
+    68% { --cloud-2-x: 18%; --cloud-2-y: 43%; --cloud-2-sx: 1.25; --cloud-2-sy: 0.88; --cloud-2-alpha: 0.86; }
+    87% { --cloud-2-x: 34%; --cloud-2-y: 83%; --cloud-2-sx: 0.82; --cloud-2-sy: 1.22; --cloud-2-alpha: 0.72; }
+}
+
+/* 모션 줄이기에서는 두 구름을 초기 장면에 고정. 텍스트 쉬머는 계속 재생합니다. */
+@media (prefers-reduced-motion: reduce) {
+    .DotLoading { animation: none; }
+}
+
+/* ── ② 로딩 문구 ─────────────────────────────────────── */
+.LoadingMsg::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: 50%;
+    top: 50%;
+    width: var(--loading-msg-protection-width);
+    height: var(--loading-msg-protection-height);
+    transform: translate(-50%, -50%);
+    background: radial-gradient(ellipse closest-side, var(--loading-msg-protection-color) 0 var(--loading-msg-protection-solid-stop), transparent 100%);
+    pointer-events: none;
+}
+
+.LoadingMsg p[data-text] { position: relative; }
+.LoadingMsg p[data-text]::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    background-image: linear-gradient(var(--loading-msg-angle), transparent 0%, var(--loading-msg-highlight-color) 50%, transparent 100%);
+    background-size: var(--loading-msg-width) 100%;
+    background-repeat: no-repeat;
+    background-position: -100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: LoadingMsgShimmer var(--loading-msg-duration) linear infinite;
+}
+
+@keyframes LoadingMsgShimmer {
+    from { background-position: -100% 0; }
+    to { background-position: 200% 0; }
+}
+
+/* ── ③ 완료: 완성 이미지 등장 (3차 공유) ───────────────────
+   완성 이미지는 투명도 모션 없이 사선 마스크만으로 등장 (src/js/index.js revealImage)
+   동시에 도트 구름 · AI 아이콘 · 문구는 페이드아웃 → 끝나면 숨김 */
+.CompleteImage {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    visibility: hidden;
+}
+.is-revealing .CompleteImage { visibility: visible; }
+.is-revealing .DotLoading,
+.is-revealing .AILoading {
+    opacity: 0;
+    transition: opacity var(--loading-fade-duration) var(--loading-fade-easing);
+}
+.is-complete .DotLoading,
+.is-complete .AILoading { display: none; }
+.is-complete .dynamicLoading * { animation: none; }   /* 완료 후 버튼 로딩 아이콘 정지 (아이콘은 JS hidden) */
+
+@media (prefers-reduced-motion: reduce) {
+    .is-revealing .DotLoading,
+    .is-revealing .AILoading { transition: none; }
+}

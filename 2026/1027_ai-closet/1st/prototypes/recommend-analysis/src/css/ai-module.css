@@ -1,0 +1,97 @@
+/* ════════════════════════════════════════════════════
+   ai-module.css — AI 추천 모듈: 펼침(2장) · 모듈 모양 · 추천글 스켈레톤 → 타이핑(4장)
+   타이틀 아이콘 · 글자 · 글로우 모션은 ai-title.css
+   ════════════════════════════════════════════════════ */
+/* 펼침: grid-template-rows 0fr → 1fr (높이를 재지 않고 펼침) */
+.AISection {
+    display: grid;
+    grid-template-rows: 0fr;
+    padding: 0 16px;
+    visibility: hidden;
+    transition: grid-template-rows var(--ai-module-reveal-duration) var(--ai-module-reveal-easing),
+        padding-top var(--ai-module-reveal-duration) var(--ai-module-reveal-easing);
+}
+.AISection-reveal { min-height: 0; overflow: hidden; }
+.Screen.is-complete .AISection { grid-template-rows: 1fr; padding-top: 12px; visibility: visible; }
+.Screen.is-resetting .AISection { transition: none; }   /* 다시 재생: 바로 접힘 */
+
+/* 모듈 모양 */
+.AIModule {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid #4a60ff1a;
+    border-radius: 4px;
+    background: rgb(var(--ai-title-module-bg-rgb));
+}
+.AITitle {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 29px;
+    padding: 6px 12px 6px 10px;
+}
+.AIIcon { flex: 0 0 18px; }
+.AITitle h2 {
+    margin: 0;
+    font-size: 12px;
+    line-height: 17px;
+    font-weight: 600;
+    color: #4a60ff;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.AIDescription { position: relative; margin: 0; padding: 0 12px 8px; color: #4a60ff; font-size: 12px; line-height: 17px; font-weight: 400; }
+/* 스켈레톤과 첫 글자가 교체될 때 추천글 영역 높이가 줄어들지 않도록 유지합니다. */
+.AIDescription {
+    min-height: calc(var(--description-skeleton-line-height) * 3 + var(--description-skeleton-gap) * 2 + 8px);
+}
+
+/* 추천글 스켈레톤 (타이핑 전 3줄) — 타이핑은 src/js/index.js startTypingAnimation */
+.DescriptionSkeleton { display: none; }
+.Screen.is-complete .AIDescription.is-preparing .DescriptionSkeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--description-skeleton-gap);
+    opacity: var(--description-skeleton-opacity);
+}
+.DescriptionSkeleton-line {
+    display: block;
+    height: var(--description-skeleton-line-height);
+    border-radius: var(--description-skeleton-radius);
+    background: linear-gradient(90deg,
+        var(--description-skeleton-color-1) 0%,
+        var(--description-skeleton-color-2) 25%,
+        var(--description-skeleton-color-1) 50%,
+        var(--description-skeleton-color-2) 75%,
+        var(--description-skeleton-color-1) 100%);
+    background-size: 200% 100%;
+}
+.Screen.is-complete .AIDescription.is-preparing .DescriptionSkeleton-line {
+    animation: DescriptionSkeletonFlow var(--description-skeleton-duration) linear infinite;
+}
+@keyframes DescriptionSkeletonFlow {
+    from { background-position: 200% 0; }
+    to { background-position: -200% 0; }
+}
+/* 타이핑 중에도 보조 기술에는 전체 문구를 한 번만 제공합니다. */
+.DescriptionAccessibleText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+.LikeText { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 12px; padding: 8px 0; border-top: 1px solid #ebebeb; color: #666; font-size: 11px; line-height: 14px; }
+.LikeText-icons { display: flex; flex: none; gap: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen.is-complete .AIDescription.is-preparing .DescriptionSkeleton-line { animation: none; }
+    .Screen .AISection { transition: none; }
+}

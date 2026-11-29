@@ -1,0 +1,91 @@
+/* ════════════════════════════════════════════════════
+   무신사 다이나믹 로딩 (DynamicLoading) — 공통 컴포넌트
+   원형 로딩: 원이 돌면서 호의 길이가 16% → 85% → 16% 로 늘었다 줄며 나아감
+   이 파일 하나만 가져가면 동작 (값은 모두 이 파일 안 기본값, 바꿀 때만 덮어씀) · 사용법은 README.md
+
+   배경에 따라 두 가지
+     .dynamicLoading            검정(어두운) 배경용 — 바: 흰색 · 트랙: 흰색 20%
+     .dynamicLoading.is-light   흰(밝은) 배경용     — 바: 검정 · 트랙: gray400 (#CCCCCC)
+
+   마크업
+     <span class="dynamicLoading" aria-hidden="true">              ← 흰 배경이면 class="dynamicLoading is-light"
+       <span class="dynamicLoadingIcon">
+         <svg class="dynamicLoadingSpinner" focusable="false">
+           <circle class="dynamicLoadingBg" cx="50%" cy="50%" fill="none"></circle>
+           <circle class="dynamicLoadingArc" cx="50%" cy="50%" pathLength="100" fill="none" stroke-dasharray="16 84"></circle>
+         </svg>
+       </span>
+     </span>
+   ════════════════════════════════════════════════════ */
+.dynamicLoading {
+    --loading-size: 12px;                            /* 지름 */
+    --loading-thickness: 2px;                        /* 선 두께 */
+    --loading-duration: 1.4s;                        /* 한 바퀴 (회전 · 호 길이 같은 주기) */
+    --loading-color: #fff;                           /* 바 */
+    --loading-track: rgb(255 255 255 / 0.2);         /* 트랙 (바 뒤 옅은 원) */
+
+    display: flex;
+    width: var(--loading-size);
+    height: var(--loading-size);
+    pointer-events: none;
+}
+
+/* 흰(밝은) 배경용: 바 검정 · 트랙 gray400 */
+.dynamicLoading.is-light {
+    --loading-color: #000;                           /* MDS black */
+    --loading-track: #ccc;                           /* MDS gray400 */
+}
+
+.dynamicLoadingIcon {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 50%;
+    animation: loadingRotate var(--loading-duration) linear infinite;
+}
+
+.dynamicLoadingSpinner {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.dynamicLoadingSpinner circle {
+    r: calc((var(--loading-size) - var(--loading-thickness)) / 2);
+    stroke-width: var(--loading-thickness);
+}
+.dynamicLoadingBg { stroke: var(--loading-track); }
+.dynamicLoadingArc {
+    stroke: var(--loading-color);
+    animation: loadingTrim var(--loading-duration) linear infinite;
+}
+
+@keyframes loadingRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* 호 길이: 16 → 85 (47%) → 85 유지 (52%) → 16, 끝에서 한 바퀴만큼 앞으로 (-100)
+   구간 이징 cubic-bezier(.4, 0, .2, 1) — MDS 외 (2차 공유부터 쓰던 값 그대로) */
+@keyframes loadingTrim {
+    0% {
+        stroke-dasharray: 16 84;
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+    }
+    47.058824% { stroke-dasharray: 85 15; stroke-dashoffset: 0; }
+    51.764706% {
+        stroke-dasharray: 85 15;
+        stroke-dashoffset: 0;
+        animation-timing-function: cubic-bezier(.4, 0, .2, 1);
+    }
+    100% { stroke-dasharray: 16 84; stroke-dashoffset: -100; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dynamicLoadingIcon,
+    .dynamicLoadingArc {
+        animation: none;
+    }
+}

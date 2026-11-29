@@ -1,0 +1,206 @@
+/* 텍스트 그라디언트와 시머의 독립적인 이동 */
+@property --ai-title-shimmer-x {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: -100%;
+}
+@property --ai-title-move-x {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+/* 글로우 그라디언트의 회전 각도 */
+@property --ai-title-glow-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+
+/* 완료 타이틀에만 적용해 분석 중 32px 아이콘과 분리합니다. */
+.AITitle .AIIcon { transform-origin: center; }
+/* AI 타이틀 아이콘 모션 */
+
+@keyframes AITitle-iconEnteranceScale {
+    0%  {scale: 0;   animation-timing-function: var(--ai-title-mds-motion-power3-easeInOut);}
+    25% {scale: 1.2; animation-timing-function: var(--ai-title-mds-motion-power1-easeInOut)}
+    100%{scale: 1;}
+}
+@keyframes AITitle-iconEnteranceRotate {
+    0%  {rotate: var(--ai-title-icon-enter-angle); animation-timing-function: var(--ai-title-icon-enter-rotate-easing);}
+    33% {rotate: -20deg;  animation-timing-function: var(--ai-title-icon-settle-rotate-easing);}
+    100%{rotate: 0deg;}
+}
+.Screen.is-complete .AITitle .AIIcon.is-enterance{
+    animation: AITitle-iconEnteranceScale var(--ai-title-icon-enter-duration) forwards, AITitle-iconEnteranceRotate var(--ai-title-icon-enter-duration) forwards;
+}
+
+@keyframes AITitle-iconLoopScale {
+    0%  {scale: 1;}
+    25% {scale: 0.8;}
+    75% {scale: 1.2;}
+    100%{scale: 1;}
+}
+@keyframes AITitle-iconLoopRotate {
+    0%    {rotate: 0deg;   animation-timing-function: var(--ai-title-mds-motion-power2-easeInOut)}
+    16.67%{rotate: 115deg;}
+    33.33%{rotate: 90deg;}
+    50%   {rotate: 0deg;}
+    66.67%{rotate: 0deg;   animation-timing-function: var(--ai-title-mds-motion-power2-easeInOut);}
+    83.33%{rotate: -30deg;}
+    100%  {rotate: 0deg;}
+}
+.Screen.is-complete .AITitle .AIIcon.is-loop{
+    animation: AITitle-iconLoopScale var(--ai-title-icon-scale-duration) var(--ai-title-icon-loop-easing) infinite,
+        AITitle-iconLoopRotate var(--ai-title-icon-rotate-duration) var(--ai-title-icon-loop-easing) infinite;
+}
+
+/* AI 타이틀 텍스트 모션 */
+
+.AITitle h2 {
+    display: block;
+    background-image:
+        linear-gradient(var(--ai-title-text-shimmer-angle), transparent 0%, rgba(var(--ai-title-white-rgb),0.8) 50%, transparent 100%),
+        linear-gradient(90deg, var(--ai-title-text-motion-from) 0%, var(--ai-title-text-motion-to) 50%, var(--ai-title-text-motion-from) 100%);
+    background-size: 50% 100%, 200% 100%;
+    background-position: var(--ai-title-shimmer-x) 0, var(--ai-title-move-x) 0;
+    background-repeat: no-repeat, repeat;
+    /* 텍스트 마스크 */
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    backface-visibility: hidden;
+}
+
+@keyframes AITitle-gradientMove {
+    0%   { --ai-title-move-x: 200%; }
+    100% { --ai-title-move-x: 0%; }
+}
+@keyframes AITitle-textShimmer {
+    0%  { --ai-title-shimmer-x: -100%; }
+    2%  { --ai-title-shimmer-x: -100%; animation-timing-function: var(--ai-title-mds-motion-power3-easeInOut); }
+    22% { --ai-title-shimmer-x: 200%; }
+    100%{ --ai-title-shimmer-x: 200%; }
+}
+.Screen.is-complete .AITitle h2 {
+    animation: AITitle-gradientMove var(--ai-title-text-gradient-duration) var(--ai-title-text-gradient-easing) infinite, AITitle-textShimmer var(--ai-title-text-shimmer-duration) var(--ai-title-text-shimmer-easing) infinite;
+}
+
+/* Figma gradientEffect: 전경과 분리된 3개 배경 레이어 */
+.AITitle .gradientEffect {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 66px;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: rgb(var(--ai-title-module-bg-rgb));
+}
+.AITitle .ambientGlow {
+    position: absolute;
+    inset: 0;
+    opacity: var(--ai-title-ambient-glow-opacity);
+    background: conic-gradient(
+        from var(--ai-title-glow-angle) at 50% 50%,
+        var(--ai-title-glow-color-1) 0deg,
+        var(--ai-title-glow-color-2) 90deg,
+        var(--ai-title-glow-color-3) 180deg,
+        var(--ai-title-glow-color-4) 270deg,
+        var(--ai-title-glow-color-1) 360deg
+    );
+}
+.AITitle .ambientGlowCover {
+    position: absolute;
+    top: 0;
+    left: -22%;
+    width: 144%;
+    height: 150%;
+    background: rgb(var(--ai-title-module-bg-rgb));
+    filter: blur(12px);
+}
+@keyframes AITitle-glow-rotate {
+    from { --ai-title-glow-angle: 0deg; }
+    to { --ai-title-glow-angle: 360deg; }
+}
+.Screen.is-complete .AITitle .ambientGlow {
+    animation: AITitle-glow-rotate var(--ai-title-ambient-glow-duration) var(--ai-title-ambient-glow-easing) infinite;
+}
+.AITitle .entranceGlow {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+}
+.AITitle .entranceGlowSpinner {
+    position: absolute;
+    top: calc(50% + 0.25px);
+    left: calc(50% - 0.25px);
+    width: var(--ai-title-flash-size);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    transform: rotate(180deg);
+    opacity: var(--ai-title-flash-opacity);
+    border-radius: 50%;
+    filter: blur(20px);
+    background: conic-gradient(
+        rgb(var(--ai-title-module-bg-rgb)) 0deg,
+        #AF69FF 30deg,
+        var(--ai-title-glow-color-3) 60deg,
+        #47E6ED 90deg,
+        rgb(var(--ai-title-module-bg-rgb)) 100deg,
+        rgba(var(--ai-title-module-bg-rgb), 0) 360deg
+    );
+}
+.AITitle .entranceGlowCover {
+    position: absolute;
+    top: 20px;
+    left: -7.733333%;
+    width: 115.2%;
+    height: 150%;
+    border-radius: 24.75px;
+    background: rgb(var(--ai-title-module-bg-rgb));
+    filter: blur(16px);
+}
+@keyframes AITitle-fadeOut {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+@keyframes AITitle-glowEffectSpin {
+    from { transform: rotate(180deg); }
+    to { transform: rotate(360deg); }
+}
+.Screen.is-complete .AITitle .entranceGlow {
+    animation: AITitle-fadeOut var(--ai-title-flash-fade-duration) var(--ai-title-flash-easing) forwards;
+}
+.Screen.is-complete .AITitle .entranceGlowSpinner {
+    animation: AITitle-glowEffectSpin var(--ai-title-flash-rotate-duration) var(--ai-title-flash-easing) forwards;
+}
+.AITitle .staticGlow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 360px;
+    height: 48px;
+    overflow: hidden;
+    opacity: 0;
+}
+.AITitle .staticGlow svg {
+    display: block;
+}
+@keyframes AITitle-fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+.Screen.is-complete .AITitle .staticGlow {
+    animation: AITitle-fadeIn var(--ai-title-static-glow-duration) var(--ai-title-static-glow-easing) var(--ai-title-static-glow-delay) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen .AITitle * { animation: none !important; }
+    .Screen .AITitle .AIIcon { scale: 1; rotate: 0deg; }
+    .Screen .AITitle .entranceGlow { display: none; }
+    .Screen .AITitle .staticGlow { opacity: 1; }
+}

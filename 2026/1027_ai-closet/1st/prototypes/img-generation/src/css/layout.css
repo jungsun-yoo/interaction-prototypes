@@ -1,0 +1,125 @@
+/* ════════════════════════════════════════════════════
+   layout.css — 화면 배치 (모션 없음): 바텀시트 · 시트 제목 · 이미지 영역 · 코디 정보 · 하단 버튼
+   ════════════════════════════════════════════════════ */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* 폰 틀 · body · 상태바 · 하단 안전영역은 공통(../src/common/common.css .phone · .status-bar · --status-bar-h) */
+body { font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif; }
+
+/* 바텀시트 뒤 바탕 (원래 화면 위 딤) — 시트는 아래에 붙음 */
+.Screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    background: #222;
+}
+
+img { display: block; }
+[hidden] { display: none !important; }   /* JS 가 숨기는 버튼 아이콘 · 글자 */
+
+.BottomSheet {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 758px;
+    max-height: calc(100% - var(--status-bar-h));
+    overflow: hidden;
+    border-radius: 8px 8px 0 0;
+    background: #fff;
+}
+
+.SheetTitle {
+    display: flex;
+    flex: 0 0 58px;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.Content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.Keyvisual {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0 16px;
+}
+
+.ImageGeneration {
+    position: relative;
+    width: 250px;
+    height: 300px;
+    flex: none;
+    overflow: hidden;
+}
+
+.DotLoading,
+.AILoading { position: absolute; inset: 0; }
+.DotLoading { pointer-events: none; }
+
+.AILoading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.IconAI { position: relative; z-index: 2; width: 32px; height: 32px; flex: none; }
+.LoadingMsg { position: relative; z-index: 1; isolation: isolate; text-align: center; }
+.LoadingMsg p {
+    margin: 0;
+    color: var(--loading-msg-color);   /* 값은 motion.css */
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+}
+
+.Info img { width: 100%; height: auto; }
+
+.ButtonFloating {
+    flex: none;
+    border-top: 1px solid rgb(138 138 138 / 0.1);
+}
+
+.ButtonArea { padding: 11px 16px 12px; }
+.Button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: #000;
+    color: #fff;
+    opacity: 1;
+}
+
+/* 완료 후 버튼 글자 (프로토타입은 확인용 '다시 재생') */
+.ButtonLabel { font-size: 14px; font-weight: 500; line-height: 20px; }
+
+.HomeIndicator { position: relative; height: 34px; }
+.HomeIndicator-bar {
+    position: absolute;
+    left: 50%;
+    bottom: 8px;
+    width: 134px;
+    height: 5px;
+    border-radius: 100px;
+    background: #2a2a2a;
+    transform: translateX(-50%);
+}
+
+/* 실제 폰(터치 기기): 진짜 홈 인디케이터가 있으므로 그림은 숨기고 안전영역만 비움 */
+@media (hover: none), (pointer: coarse) {
+    .HomeIndicator { height: max(34px, var(--safe-area-bottom)); }
+    .HomeIndicator-bar { display: none; }
+}

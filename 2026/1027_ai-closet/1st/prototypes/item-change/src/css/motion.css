@@ -1,0 +1,34 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 값(변수) 전부 · 이 파일만 고치면 시간 · 이징을 바꿀 수 있음
+   이징은 MDS 모션 토큰(../src/common/mds-motion.css). 최종 공유본(yjs-ixd.com/musinsa/2026/1012_AICodi/ItemChange/) 값
+   ════════════════════════════════════════════════════ */
+:root {
+    /* 바텀시트 열기: 보드 축소·앱바 이동·스크롤 복귀가 함께 적용됩니다. */
+    --bottom-sheet-enter-duration: 450ms;
+    --bottom-sheet-enter-easing: var(--mds-motion-power3-easeOut);
+
+    /* 바텀시트 닫기: 보드 확대·앱바 복귀가 함께 적용됩니다. */
+    --bottom-sheet-exit-duration: 300ms;
+    --bottom-sheet-exit-easing: var(--mds-motion-power3-easeOut);
+
+    /* 주변 UI 사라짐·등장 / 닫을 때 다시 나타나기 전 대기 시간 */
+    --ui-fade-duration: 200ms;
+    --ui-fade-easing: var(--mds-motion-ease);
+    --ui-restore-delay: 100ms;
+
+    /* 선택 아이템 빛 효과: 한 번 흐르는 시간·이징·농도(0~1)·각도 */
+    --selected-item-light-duration: 1.5s;
+    --selected-item-light-easing: linear;
+    --selected-item-light-opacity: .7;
+    --selected-item-light-angle: 105deg;
+}
+
+/* 모션 줄이기: 이동 · 페이드 없이 바로 */
+@media (prefers-reduced-motion: reduce) {
+    .Page {
+        --bottom-sheet-enter-duration: 0s;
+        --bottom-sheet-exit-duration: 0s;
+        --ui-fade-duration: 0s;
+        --ui-restore-delay: 0s;
+    }
+}

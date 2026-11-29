@@ -1,0 +1,52 @@
+.fab-codi-icon:not(.is-play),
+.fab-codi-icon:not(.is-play) g { animation-name: none !important; }
+
+.fab-codi-icon g, .fab-codi-icon path {
+    transform-box: view-box;
+    transform-origin: 0 0;
+}
+
+.fab-codi-icon-rotation2,
+.fab-codi-icon-scale3,
+.fab-codi-icon-rotation5,
+.fab-codi-icon-scale6 {
+    animation-duration: 2000ms;
+    animation-timing-function: linear;
+    animation-iteration-count: 1;
+    animation-fill-mode: both;
+}
+
+.fab-codi-icon-rotation2 { animation-name: fab-codi-icon-rotation2; }
+
+.fab-codi-icon-scale3 { animation-name: fab-codi-icon-scale3; }
+
+.fab-codi-icon-rotation5 { animation-name: fab-codi-icon-rotation5; }
+
+.fab-codi-icon-scale6 { animation-name: fab-codi-icon-scale6; }
+
+@keyframes fab-codi-icon-rotation2 {
+    0% { transform: rotate(-160deg); }
+    12.5% { transform: rotate(-160deg); animation-timing-function: cubic-bezier(0.13, 0.43, 0.17, 1); }
+    79.17%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes fab-codi-icon-scale3 {
+    0% { transform: scale(0, 0); }
+    12.5% { transform: scale(0, 0); animation-timing-function: cubic-bezier(0.17, 0.17, 0.56, 0.57); }
+    19.17% { transform: scale(0.6, 0.6); animation-timing-function: cubic-bezier(0.04, 5.69, 0.72, 7.1); }
+    37.5% { transform: scale(0.6, 0.6); animation-timing-function: cubic-bezier(0.37, 0.31, 0.51, 1); }
+    79.17%, 100% { transform: scale(0, 0); }
+}
+
+@keyframes fab-codi-icon-rotation5 {
+    0% { transform: rotate(-45deg); }
+    25% { transform: rotate(-45deg); animation-timing-function: cubic-bezier(0.13, 0.72, 0.17, 1); }
+    87.5%, 100% { transform: rotate(45deg); }
+}
+
+@keyframes fab-codi-icon-scale6 {
+    0% { transform: scale(0, 0); }
+    25% { transform: scale(0, 0); animation-timing-function: cubic-bezier(0.17, 0.17, 0.56, 0.28); }
+    32.5% { transform: scale(0.4, 0.4); animation-timing-function: cubic-bezier(0.04, -0.43, 0.51, 1); }
+    87.5%, 100% { transform: scale(0, 0); }
+}

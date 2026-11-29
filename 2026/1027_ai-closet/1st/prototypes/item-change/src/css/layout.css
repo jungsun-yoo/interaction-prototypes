@@ -1,0 +1,215 @@
+/* ════════════════════════════════════════════════════
+   layout.css — 화면 배치 (모션 없음): 앱바 · 코디 보드 · AI 추천 모듈 · 추천 목록 · 아이템 변경 바텀시트
+   ════════════════════════════════════════════════════ */
+:root {
+    --gray100: #f5f5f5;
+    --gray200: #ebebeb;
+}
+
+* {margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent;}
+
+/* 폰 틀 · body · 상태바 · 하단 안전영역은 공통(../src/common/common.css .phone · .status-bar · --status-bar-h) */
+body { font-family: "Pretendard", sans-serif; }
+
+/* 화면: 상태바 아래부터 폰 끝까지 (원래 375 × 760) */
+.Page {
+    position: absolute; left: 0; right: 0; top: var(--status-bar-h); bottom: 0;
+    display: flex; flex-direction: column; overflow: hidden;
+    background: var(--gray100);
+}
+
+.Appbar {position: absolute; left: 0; top:0; right: 0; z-index: 10; height: 52px; display: flex; align-items: center; justify-content: space-between;  background: var(--gray100);}
+.Appbar img {display: block; width: auto; height: 52px;}
+
+.Content {position: relative; padding-top: 52px; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none;}
+.Content::-webkit-scrollbar { display: none;}
+.Content-image { display: block; width: 100%; height: auto;}
+
+/* 완료된 코디 보드 */
+.BoardSection { position: relative; width: 100%; height: 450px; overflow: hidden; border-radius: 24px; background: #fff; }
+.Board {
+    --pattern-color: var(--gray100);
+    --pattern-dot-size: 3px;
+    --pattern-spacing: 16px;
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+}
+.Board::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: radial-gradient(circle, var(--pattern-color) 0 calc(var(--pattern-dot-size) / 2), transparent calc(var(--pattern-dot-size) / 2 + 0.2px));
+    background-size: var(--pattern-spacing) var(--pattern-spacing);
+}
+/* 원본 비율을 유지한 52px 높이의 태그 이미지입니다. */
+.Board-tagButtons {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block;
+    width: auto;
+    height: 52px;
+    max-width: none;
+}
+
+.Board-item, .Board-pin { position: absolute; display: block; }
+.Board-item { object-fit: contain; }
+.Board-item--top { left: 60px; top: 68px; width: 127px; height: 130px; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.Board-item--top > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.Board-item--top:focus-visible { outline: 2px solid #4a60ff; outline-offset: 3px; }
+.Board-item--pants { left: 67px; top: 211px; width: 112px; height: 179px; }
+.Board-item--hat { left: 209px; top: 127px; width: 103px; height: 83px; }
+.Board-item--shoes { left: 198px; top: 246px; width: 134px; height: 101px; }
+
+.Board-pin { width: 24px; height: 24px; }
+.Board-pin--top { left: 167px; top: 71px; }
+.Board-pin--pants { left: 161px; top: 217px; }
+.Board-pin--hat { left: 307px; top: 123px; }
+.Board-pin--shoes { left: 313px; top: 245px; }
+
+/* 보드 우하단 이미지 */
+.Board-reImage {
+    padding: 0;
+    border: 0;
+    background: none;
+    appearance: none;
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 2;
+    display: block;
+    width: auto;
+    height: 32px;
+}
+
+.Board-recommendedItem > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* 완료된 추천 이유는 처음부터 전체 표시합니다. */
+.AISection {
+    --ai-module-bgcolor: #f6f7ff;
+    --ai-module-border-color: #4a60ff1a;
+    --ai-title-motion-from: #3060ff;
+    --ai-title-motion-to: #9860ff;
+    padding: 12px 16px 0;
+}
+.AIModule { position: relative; isolation: isolate; overflow: hidden; border: 1px solid var(--ai-module-border-color); border-radius: 4px; background: var(--ai-module-bgcolor); }
+.AITitle { position: relative; z-index: 1; display: flex; align-items: center; gap: 2px; height: 29px; padding: 0 12px 0 10px; }
+.AITitleText {
+    position: relative;
+    z-index: 2;
+    font-size: 12px;
+    line-height: 17px;
+    font-weight: 600;
+    background: linear-gradient(90deg, var(--ai-title-motion-from), var(--ai-title-motion-to));
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+.AIIcon { position: relative; z-index: 3; flex: 0 0 18px; width: 18px; height: 18px; }
+.AIIcon img { display: block; width: 100%; height: 100%; }
+.AIGlowEffect { position: absolute; inset: 0 0 auto; height: 66px; overflow: hidden; pointer-events: none; }
+.staticGlow { display: block; width: 360px; height: 48px; }
+.AIDescription {
+    position: relative;
+    z-index: 1;
+    padding: 0 12px 8px;
+    color: #4a60ff;
+    font-size: 12px;
+    line-height: 17px;
+    font-weight: 400;
+}
+
+/* ---------- 하단 좋아요 영역 ---------- */
+.LikeText {position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 12px; padding: 8px 0; border-top: 1px solid var(--gray200); color: #666; font-size: 11px; line-height: 14px;}
+.LikeText-buttons { display: flex; align-items: center; gap: 12px; }
+.LikeText button { display: grid; place-items: center; width: 16px; height: 16px; padding: 0; border: 0; background: transparent; cursor: pointer; border-radius: 2px; }
+.LikeText button img { display: block; }
+.LikeText button[aria-pressed="true"] { background: #dce3ff; box-shadow: 0 0 0 3px #dce3ff; }
+.LikeText button:focus-visible { outline: 2px solid #4a60ff; outline-offset: 3px; }
+
+/* 보드 자리: 스크롤 범위는 그대로 두고 보드만 줄이려고 BoardStage(높이 고정) 안에 보드를 띄움 (change.css) */
+.BoardStage { position: relative; height: 450px; }
+.BoardSection { position: absolute; left: 0; top: 0; }
+.ItemFrames { position: absolute; left: 0; top: 0; width: 100%; height: 450px; }
+.ItemFrame { position: absolute; }
+.ItemFrame--top { left: 60px; top: 68px; width: 127px; height: 130px; }
+.ItemFrame--pants { left: 67px; top: 211px; width: 112px; height: 179px; }
+.ItemFrame--shoes { left: 198px; top: 246px; width: 134px; height: 101px; }
+.ItemFrame--hat { left: 209px; top: 127px; width: 103px; height: 83px; }
+.ItemFrame > .Board-item { left: 0; top: 0; width: 100%; height: 100%; }
+
+/* 아이템 변경 바텀시트: 헤더·탭은 고정하고 이미지 목록만 스크롤합니다. */
+.BottomSheet {
+    position: absolute;
+    z-index: 20;
+    top: 130px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 8px 8px 0 0;
+    background: #fff;
+}
+.BottomSheet[hidden] { display: none; }
+.BottomSheet-header { flex: none; }
+.BottomSheet-handleArea { height: 12px; }
+.BottomSheet-title { display: flex; align-items: center; justify-content: space-between; height: 46px; }
+.BottomSheet-title img { display: block; }
+.BottomSheet-tabs { display: block; width: 100%; height: auto; }
+.BottomSheet-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.BottomSheet-scroll::-webkit-scrollbar { display: none; }
+.BottomSheet-list { overflow: hidden; }
+/* List 원본에 포함된 102px 헤더 여백은 이미지 배율에 맞춰 잘라냅니다. */
+.BottomSheet-list > img { display: block; width: 100%; height: auto; margin-top: -27.2%; }
+
+/* 목록 스크롤과 분리된 하단 고정 버튼 */
+.ButtonFloating {
+    flex: none;
+    padding: 12px 16px;
+    border-top: 1px solid rgb(138 138 138 / 10%);
+    background: #fff;
+}
+.ButtonFloating-button {
+    display: block;
+    width: 100%;
+    height: 44px;
+    border: 0;
+    border-radius: 4px;
+    background: #000;
+    color: #fff;
+    font-family: "Pretendard", sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 500;
+}
+.ButtonFloating-button:disabled { background: var(--gray200); color: #ccc; }
+.ButtonFloating { padding-bottom: calc(12px + var(--safe-area-bottom)); }
+
+/* 원본 목록 이미지는 유지하고 상품 이미지 위에 선택 영역만 겹칩니다. */
+.BottomSheet-list { position: relative; }
+.ProductChoice { position: absolute; width: calc(100% / 3); height: calc(150 / 501 * 100%); cursor: pointer; }
+.ProductChoice--1, .ProductChoice--2, .ProductChoice--3 { top: calc(42 / 501 * 100%); }
+.ProductChoice--4, .ProductChoice--5, .ProductChoice--6 { top: calc(280 / 501 * 100%); }
+.ProductChoice--1, .ProductChoice--4 { left: 0; }
+.ProductChoice--2, .ProductChoice--5 { left: calc(100% / 3); }
+.ProductChoice--3, .ProductChoice--6 { left: calc(200% / 3); }
+.ProductChoice input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ProductChoice-radio {
+    display: none;
+    position: absolute;
+    left: calc(111 / 125 * 100%);
+    top: calc(14 / 150 * 100%);
+    width: 16px;
+    height: 16px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.ProductChoice input:checked + .ProductChoice-radio { display: block; }
+.ProductChoice:has(input:focus-visible) { outline: 2px solid #4a60ff; outline-offset: 3px; }
+.BottomSheet-close { display: block; padding: 0; border: 0; background: none; cursor: pointer; }
+.BottomSheet-close:focus-visible { outline: 2px solid #4a60ff; outline-offset: 3px; }

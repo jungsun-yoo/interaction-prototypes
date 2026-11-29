@@ -1,0 +1,125 @@
+/* ════════════════════════════════════════════════════
+   layout.css — 화면 배치 (모션 없음): 화면 · 앱바 · 코디 보드 · 아이템 자리 · 추천 목록 · 확인용 버튼
+   ════════════════════════════════════════════════════ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* 폰 틀 · body · 상태바 · 하단 안전영역은 공통(../src/common/common.css .phone · .status-bar · --status-bar-h) */
+body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+img { display: block; }
+
+.Screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--status-bar-h);   /* 상태바 자리 (PC 폰 틀만, 실제 폰은 0) */
+    overflow: hidden;
+    background: #f5f5f5;
+}
+
+.AppBar {
+    z-index: 2;
+    display: flex;
+    flex: 0 0 52px;
+    align-items: center;
+    justify-content: space-between;
+    background: #f5f5f5;
+}
+
+.AppBar img { object-fit: contain; }
+
+.Content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+
+.Content::-webkit-scrollbar { display: none; }
+
+.BoardSection {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 375 / 450;
+    overflow: hidden;
+    border-radius: 24px;
+    background: #fff;
+}
+
+.Board {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.Board {
+    background-color: #fff;
+    background-image: radial-gradient(circle, #f5f5f5 1.5px, transparent 1.5px);
+    background-size: 16px 16px;
+}
+
+.Top,
+.Pants { position: absolute; }
+
+.Top {
+    left: 16%;
+    top: 15.111111%;
+    width: 33.866667%;
+    height: 28.888889%;
+}
+
+.Pants {
+    left: 17.866667%;
+    top: 46.888889%;
+    width: 29.866667%;
+    height: 39.777778%;
+}
+
+.Board img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* 추천 아이템(모자 · 신발) · 태그 · 고정 핀 · [다른 추천] 자리 — 분석 중엔 숨김 (loading.css .CompleteOnly) */
+.Hat, .Shoes, .BoardPin, .BoardTags, .BoardRetry { position: absolute; }
+.Hat { left: 55.733333%; top: 28.222222%; width: 27.466667%; height: 18.444444%; }
+.Shoes { left: 52.8%; top: 54.666667%; width: 35.733333%; height: 22.444444%; }
+.Board .BoardTags { top: 0; left: 0; width: auto; height: 52px; max-width: none; }
+.Board .BoardPin { width: 24px; height: 24px; }
+.BoardPin--top { left: 44.533333%; top: 15.777778%; }
+.BoardPin--pants { left: 42.933333%; top: 48.222222%; }
+.BoardPin--hat { left: 81.866667%; top: 27.333333%; }
+.BoardPin--shoes { left: 83.466667%; top: 54.444444%; }
+.Board .BoardRetry { right: 16px; bottom: 16px; width: 99px; height: 32px; padding: 0; border: 0; border-radius: 16px; background: none; cursor: pointer; }
+.Board .BoardRetry:focus-visible { outline: 2px solid #4a60ff; outline-offset: 2px; }
+.Board .BoardRetry:disabled { cursor: default; }
+
+.RecommendationContent img { width: 100%; height: auto; }
+
+/* 확인용 [로딩 완료 / 다시 재생] 버튼 (프로토타입 전용) */
+.CompletionControl {
+    position: absolute;
+    z-index: 10;
+    right: 16px;
+    bottom: calc(16px + var(--safe-area-bottom));
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #000;
+    color: #fff;
+    font: 500 12px/20px Pretendard, sans-serif;
+    cursor: pointer;
+}
+.CompletionControl:focus-visible { outline: 2px solid #4a60ff; outline-offset: 3px; }
+/* 인덱스 안에서는 인덱스 옵션 카드의 [로딩 완료]·[다시 재생]을 쓰므로 화면 안 버튼 숨김 (data-in-index: src/js/options.js) */
+:root[data-in-index] .CompletionControl { display: none; }
+:root[data-in-index] .Content { padding-bottom: var(--safe-area-bottom); }   /* 화면 안 버튼 자리(68px) 비우지 않음 */
+.Content { padding-bottom: calc(68px + var(--safe-area-bottom)); }

@@ -1,0 +1,208 @@
+:root {
+    --gray100: #f5f5f5;
+    --gray200: #ebebeb;
+    --appbar-height: 52px;
+    --bottom-floating-height: 69px;
+    /* 이징(--mds-motion-*)은 공통 mds-motion.css */
+
+    /* codi fab 와 탑버튼 이동 속도*/
+    --fab-scroll-duration: .3s;
+    --fab-scroll-easing: var(--mds-motion-power3-easeOut);
+    --fab-fixed-duration: 5s; /* 랜딩 후 코디 FAB을 화면에 고정하는 시간 (이 동안 숨기지 않음, 탑버튼은 별도) */
+
+    /* codi fab 보더 */
+    --codi-border-width: 1px;
+    --codi-border-duration: 4s;
+    --codi-border-color-1: #99ACFF;
+    --codi-border-color-2: #E3BCFF;
+    --codi-border-color-3: #99ACFF;
+
+    /* codi fab 텍스트 */
+    --codi-text-color-1: #245EFF;
+    --codi-text-color-2: #8060FF;
+
+    /* codi fab 상하 롤링 (텍스트 ↔ 아이콘) */
+    --codi-roll-hold-duration: 2.2s;          /* 텍스트·아이콘이 각각 멈춰 있는 시간 */
+    --codi-roll-transition-duration: .5s;   /* 위로 넘어가는 전환 시간 */
+    --codi-roll-easing: var(--mds-motion-power3-easeInOut);
+
+    /* codi fab 아우터 글로우 */
+    --codi-glow-color-1: #86BAFF;
+    --codi-glow-color-2: #E476FF;
+    --codi-glow-color-3: #878FFF;
+    /* 처음 등장 글로우 (테두리·텍스트도 이 시간의 60% 지점부터 나타남) */
+    --codi-glow-enter-duration: 1.2s;
+    --codi-glow-enter-easing: var(--mds-motion-power3-easeInOut);
+    /* 반복 글로우 (롤링이 텍스트로 넘어가기 시작할 때 재생, 끝날 때까지 텍스트에 머묾) */
+    --codi-glow-repeat-duration: 2.5s;
+    --codi-glow-repeat-easing: var(--mds-motion-power3-easeInOut);
+}
+
+button { padding: 0; border: 0; font: inherit; cursor: pointer; }
+img { display: block; }
+
+/* 폰 크기·상태바·안전영역은 공통(common.css .phone · .status-bar · .scroll-area) */
+.phone { background: #fff; }
+
+.Appbar { position: absolute; z-index: 10; top: var(--status-bar-h); left: 0; width: 100%; height: var(--appbar-height); display: flex; align-items: center; justify-content: space-between; background: var(--gray100); }
+.Appbar-left { width: 60px; height: 52px; }
+.Appbar-right { width: 135px; height: 52px; }
+/* scroll-behavior: smooth 를 두지 않음: 공통 휠 넘기기(앱바·하단바·폰 바깥)가 scrollTop 을 직접 바꾸는데, smooth 면 휠마다 애니메이션이 새로 시작돼 이동 거리가 사라짐. 탑버튼만 JS 로 부드럽게 (index.js) */
+.Content { overscroll-behavior: contain; padding-top: calc(var(--status-bar-h) + var(--appbar-height)); padding-bottom: calc(var(--bottom-floating-height) + var(--safe-area-bottom)); }
+.Content-image { width: 100%; height: auto; aspect-ratio: 750 / 10588; scroll-margin-top: calc(var(--status-bar-h) + var(--appbar-height)); }
+
+.BottomFloating {
+    position: absolute;
+    z-index: 20;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+}
+.FAB { display: flex; justify-content: space-between; align-items: flex-end; padding: 0 10px 12px; }
+.FAB_Right { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.FAB-button {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--gray200);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    pointer-events: auto;
+}
+.ButtonFloating {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px calc(12px + var(--safe-area-bottom));
+    border-top: 1px solid rgba(138, 138, 138, .1);
+    background: rgba(255, 255, 255, 0.8);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    pointer-events: auto;
+}
+.ButtonFloating-like { flex: 0 0 48px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; }
+.ButtonFloating-purchase { flex: 1; min-width: 0; height: 44px; border-radius: 4px; background: #000; color: #fff; font-size: 14px; font-weight: 500; line-height: 20px; }
+.FAB-top[hidden] { display: none; }
+
+/* ------------------------------------------------------------------------------ */
+/* FAB 코디하기 */
+
+/* FAB 글로우 */
+.outerglow {
+    --mask-angle: -90deg; --color-angle: 170deg; --soft-blur: 0px;
+    position: absolute; inset: 0; border-radius: 50%;
+    opacity: 0; pointer-events: none; z-index: 0;
+}
+/* iOS Safari는 블러 레이어 크기를 요소 박스 기준으로 잡아 번진 빛이 사각형으로 잘리므로, 번질 여백만큼 레이어를 키우고 안쪽에 원을 둡니다. */
+.outerglow-layer { --glow-bleed: 48px; position: absolute; inset: calc(var(--glow-bleed) * -1); }
+.outerglow-layer.soft { filter: blur(var(--soft-blur)); }
+/* 루핑: 블러된 빛에서 버튼 안쪽(반지름 21px, 보더 1px 아래까지)을 뚫어 바깥에만 남깁니다. */
+.outerglow.is-repeat .outerglow-layer {
+    -webkit-mask-image: radial-gradient(circle at center, transparent 16px, #000 22px);
+    mask-image: radial-gradient(circle at center, transparent 16px, #000 22px);
+}
+.outerglow-mask {
+    /* iOS Safari는 매 프레임 바뀌는 자식에 border-radius + overflow 자르기를 놓쳐 사각형으로 보이므로 clip-path로 자릅니다. */
+    position: absolute; inset: var(--glow-bleed);
+    clip-path: circle(50%);
+    scale: 1;
+    mask-image:
+        conic-gradient(from var(--mask-angle), transparent 0%, transparent 50%, black 68%, black 75%, transparent 89%),
+        conic-gradient(from var(--mask-angle), black 30%, transparent 50%, black 70%);
+    mask-composite: intersect;
+}
+.outerglow-color {
+    position: absolute; width: 100%; aspect-ratio: 1;
+    left: 0; top: 50%; translate: 0 -50%; border-radius: 50%;
+    rotate: var(--color-angle);
+    background: conic-gradient(var(--codi-glow-color-1) 0% 21%, var(--codi-glow-color-2) 24% 48%, var(--codi-glow-color-3) 52% 56%, var(--codi-glow-color-1) 61% 65%, var(--codi-glow-color-3) 73% 100%);
+}
+
+.FAB_Codi-wrap { position: relative; width: 44px; height: 44px; border-radius: 50%; isolation: isolate; flex-shrink: 0; overflow: visible; }
+.FAB_Codi-tooltip {
+    position: absolute;
+    right: 10px;
+    bottom: calc(100% + 4px);
+    width: 179px;
+    height: 34px;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(.75);
+    transform-origin: 94.4% 100%;
+}
+/* 그라디언트 보더는 ::before 링으로 가장 바깥에 그리므로 기본 보더 자리는 없앰. visibility 는 스크롤 반응(아래)에서 숨김 */
+.FAB_Codi { position: relative; z-index: 1; border: 0; visibility: visible; --border-opacity: 0; }
+/* AI 코디 텍스트 (Figma 7459:98068) */
+.FAB_Codi-text {
+    color: transparent;
+    background: linear-gradient(to right, var(--codi-text-color-1), var(--codi-text-color-2));
+    -webkit-background-clip: text;
+    background-clip: text;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 13px;
+    text-align: center;
+    white-space: nowrap;
+}
+/* 상하 롤링: 텍스트 → 아이콘(로티) → 텍스트 순서로 트랙을 위로 올립니다. */
+.FAB_Codi-rolling { display: block; width: 42px; height: 42px; border-radius: 50%; overflow: hidden; opacity: 0; }
+.FAB_Codi-rollingTrack { display: flex; flex-direction: column; }
+.FAB_Codi-rollingTrack > * { display: flex; align-items: center; justify-content: center; flex: 0 0 42px; height: 42px; }
+/* 아이콘 SVG는 버튼 크기(44px, 로티 176px의 1/4)로 두고 42px 칸 가운데에 놓습니다. */
+.FAB_Codi-icon svg { display: block; flex-shrink: 0; }
+
+@property --codi-border-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.FAB_Codi::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: var(--codi-border-width);
+    background: conic-gradient(
+        from var(--codi-border-angle),
+        var(--codi-border-color-1) 0deg,
+        var(--codi-border-color-2) 120deg,
+        var(--codi-border-color-3) 240deg,
+        var(--codi-border-color-1) 360deg
+    );
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: var(--border-opacity, 0);
+    animation: codiBorderRotate var(--codi-border-duration) linear var(--codi-border-start-delay, 0.6s) infinite;
+    pointer-events: none;
+}
+
+@keyframes codiBorderRotate {
+    to { --codi-border-angle: 360deg; }
+}
+
+/* /////////////////////////////////////////////////////////////////////////////////////////////////////////////////// */
+/* FAB 스크롤 반응 */
+.FAB { clip-path: inset(-100px -100px 0 -100px); }
+.FAB_Right {
+    translate: 0 0;
+    transition: translate var(--fab-scroll-duration) var(--fab-scroll-easing);
+}
+.FAB.is-scroll-down .FAB_Right { translate: 0 56px; }
+.FAB.is-scroll-down .FAB_Codi {
+    visibility: hidden;
+    pointer-events: none;
+    transition: visibility 0s var(--fab-scroll-duration);
+}
+
+/* 모바일(터치 기기) 스크롤 제어: 앱바·하단바를 끌어도 페이지 전체가 튕기지 않게 body 고정 (iOS Safari는 overflow: hidden 만으로는 못 막음) */
+@media (hover: none), (pointer: coarse) {
+    html, body { overscroll-behavior: none; }
+    body { position: fixed; inset: 0; }
+    .Content { overscroll-behavior: none; }
+}

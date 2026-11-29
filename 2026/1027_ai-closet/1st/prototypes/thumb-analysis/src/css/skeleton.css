@@ -1,0 +1,57 @@
+/* ════════════════════════════════════════════════════
+   skeleton.css — 아이템 정보 스켈레톤 (섬네일 오른쪽, 별도 모션)
+   분석 중: 회색 막대 2줄 위로 밝은 빛이 지나감 / 분석 완료: 완료 정보로 모션 없이 즉시 교체
+   마크업: .ItemInfo > .LoadingInfo(.Skeleton × 2) + .CompleteInfo
+   ════════════════════════════════════════════════════ */
+:root {
+    --skeleton-base: #ebebeb;        /* 막대 바탕 (MDS gray200) */
+    --skeleton-highlight: #f5f5f5;   /* 지나가는 빛 (MDS gray100) */
+    --skeleton-duration: 1.2s;
+    --skeleton-easing: linear;
+}
+
+.LoadingInfo {
+    display: flex;
+    min-width: 0;
+    height: var(--thumbnail-height);
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.Skeleton {
+    position: relative;
+    overflow: hidden;
+    flex: none;
+    height: 18px;
+    max-width: 100%;
+    border-radius: 2px;
+    background: var(--skeleton-base);
+}
+
+.Skeleton--short { width: 79px; }
+.Skeleton--full { width: 132px; }
+
+.Skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--skeleton-highlight), transparent);
+    animation: SkeletonShimmer var(--skeleton-duration) var(--skeleton-easing) infinite;
+}
+
+@keyframes SkeletonShimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+
+/* 분석 완료: 스켈레톤 → 완료 정보, 모션 없이 즉시 교체 (같은 자리) */
+.is-revealing .LoadingInfo { display: none; }
+.is-revealing .CompleteInfo { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+    .Skeleton::after {
+        animation: none;
+        transform: none;
+    }
+}

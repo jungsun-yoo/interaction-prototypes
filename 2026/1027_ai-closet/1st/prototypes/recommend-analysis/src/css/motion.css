@@ -1,0 +1,133 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 값(변수) 전부 · 이 파일만 고치면 시간 · 이징 · 색을 바꿀 수 있음
+   이징은 MDS 모션 토큰(../../src/common/mds-motion.css). MDS 에 없는 곡선만 값 그대로
+   4차 공유본(yjs-ixd.com/musinsa/2026/1012_AICodi/Analysis_Recommend/) index.html <style> 의 값
+   ════════════════════════════════════════════════════ */
+:root {
+    /* 완료된 AI 타이틀: 아이콘 · 텍스트 · 배경 모션 */
+    --ai-title-white-rgb: 255,255,255;
+
+    --ai-title-mds-motion-power1-easeInOut: var(--mds-motion-power1-easeInOut);
+    --ai-title-mds-motion-power2-easeInOut: var(--mds-motion-power2-easeInOut);
+    --ai-title-mds-motion-power3-easeInOut: var(--mds-motion-power3-easeInOut);
+
+    /* AI 타이틀 텍스트 모션 */
+    --ai-title-text-motion-from: #3060FF;
+    --ai-title-text-motion-to: #9860FF;
+    --ai-title-text-gradient-duration: 4s;
+    --ai-title-text-gradient-easing: linear;
+    --ai-title-text-shimmer-duration: 7s;
+    --ai-title-text-shimmer-easing: ease-in-out;
+    --ai-title-text-shimmer-angle: 100deg;
+
+    /* AI 글로우 팔레트 */
+    --ai-title-glow-color-1: #99ACFF;
+    --ai-title-glow-color-2: #E476FF;
+    --ai-title-glow-color-3: #659EFF;
+    --ai-title-glow-color-4: #E3BCFF;
+
+
+    /* 아이콘 등장: 확대 후 안착 + 회전 */
+    --ai-title-icon-enter-duration: 1300ms;
+    --ai-title-icon-enter-angle: -140deg;
+    --ai-title-icon-enter-rotate-easing: cubic-bezier(0.33, 0, 0.2, 0.8);
+    --ai-title-icon-settle-rotate-easing: cubic-bezier(0.5, 1, 0.36, 1);
+
+    /* 아이콘 루핑: 크기와 회전은 독립 주기 */
+    --ai-title-icon-scale-duration: 3.5s;
+    --ai-title-icon-rotate-duration: 12s;
+    --ai-title-icon-loop-easing: var(--ai-title-mds-motion-power1-easeInOut);
+    
+    /* 상단 글로우 반복 */
+    --ai-title-ambient-glow-duration: 3s;
+    --ai-title-ambient-glow-easing: linear;
+    --ai-title-ambient-glow-opacity: 0.5;
+
+    /* 배경 최초 1회 번쩍임: 회전 종료 후에도 페이드가 이어짐 */
+    --ai-title-flash-size: 110%;
+    --ai-title-flash-rotate-duration: 4s;
+    --ai-title-flash-fade-duration: 6s;
+    --ai-title-flash-easing: cubic-bezier(0, 0, 0.2, 1);
+    --ai-title-flash-opacity: 0.5;
+
+    
+    /* 고정 SVG 글로우 등장 */
+    --ai-title-static-glow-delay: 1s;
+    --ai-title-static-glow-duration: 2s;
+    --ai-title-static-glow-easing: var(--mds-motion-ease);
+
+    /* 추천 모듈과 글로우 커버의 공통 배경 */
+    --ai-title-module-bg-rgb: 246,247,255;
+
+
+    /* --mds-motion-power3-easeOut 은 공통 mds-motion.css */
+
+    /* 완료 전환 */
+    --loading-fade-duration: 100ms;
+    --loading-fade-easing: var(--mds-motion-ease);
+    
+    /* 추천 아이템 등장 & 빛효과 */
+    --item-reveal-opacity-duration: 200ms;
+    --item-reveal-opacity-easing: var(--mds-motion-ease);
+    --item-reveal-scale-from: 0.9;
+    --item-reveal-scale-duration: 800ms;
+    --item-reveal-scale-easing: var(--mds-motion-power3-easeOut);
+    --item-reveal-light-duration: 700ms;
+    --item-reveal-light-easing: ease-in-out;
+    --item-reveal-light-angle: 105deg;
+    --item-reveal-light-opacity: 0.5;
+    /* 다른 추천 로딩 중 현재 아이템 위로 흐르는 쉬머 (3차 아이템 변경과 동일) */
+    --item-loading-light-duration: 1.5s;
+    --item-loading-light-easing: linear;
+    --item-loading-light-angle: 105deg;
+    --item-loading-light-opacity: 0.7;
+    /* 다른 추천 로딩 완료 시 새 아이템이 사선 마스크로 등장합니다 (3차 분석로딩_이미지와 동일) */
+    --item-mask-duration: 600ms;
+    --item-mask-angle: 105deg;
+    --item-mask-easing: var(--mds-motion-power1-easeInOut);
+    /* 교체될 기존 아이템은 마스크 없이 빠르게 페이드아웃합니다. */
+    --item-swap-fade-duration: 200ms;
+    --item-swap-fade-easing: var(--mds-motion-ease);
+
+    /* AI 추천글 펼쳐지는 속도*/
+    --ai-module-reveal-duration: 300ms;
+    --ai-module-reveal-easing: var(--mds-motion-power3-easeOut);
+
+    /* 타이핑 전 3줄 스켈레톤: 대기 시간은 description-typing-delay 사용 */
+    --description-skeleton-duration: 2.5s;
+    --description-skeleton-color-1: #97B9F2;
+    --description-skeleton-color-2: #E5C2FF;
+    --description-skeleton-opacity: 0.35;
+    --description-skeleton-line-height: 12px;
+    --description-skeleton-gap: 5px;
+    --description-skeleton-radius: 2px;
+
+    /* AI 추천글 타이핑 속도 */
+    --description-typing-delay: 1000ms;
+    --description-typing-interval: 15ms;
+
+    --board-blur: 10px;
+    --board-dim-opacity: 0.6;
+
+    /* 분석 중 이너글로우 */
+    --ai-effect-color-1: #86baff;
+    --ai-effect-color-2: #e476ff;
+    --ai-effect-color-3: #878fff;
+    --inner-glow-width: 6px;
+    --inner-glow-blur: 12px;
+    --inner-glow-opacity: 0.75;
+    --inner-glow-duration: 4s;
+
+    /* AI 아이콘 반복 시간 — 최신 정의 1.8s (29CM AI렌즈 · 무신사렌즈와 같음, 공통 컴포넌트 src/components/IconAILoading) */
+    --IconAILoading-time: 1.8s;
+
+    /* 로딩 메시지 & 빛 효과*/
+    --loading-msg-color: rgb(0 0 0 / 0.45);
+    --loading-msg-size: 13px;
+    --loading-msg-weight: 500;
+    --loading-msg-line-height: 18px;
+    --loading-msg-highlight-color: #fff;
+    --loading-msg-duration: 3s; /* 빛이 한 번 지나가는 시간 */
+    --loading-msg-angle: 90deg;
+    --loading-msg-width: 20%; /* 텍스트 전체 너비 기준 */
+}

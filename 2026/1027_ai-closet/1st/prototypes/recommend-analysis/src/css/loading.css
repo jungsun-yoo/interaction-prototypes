@@ -1,0 +1,123 @@
+/* ════════════════════════════════════════════════════
+   loading.css — 1장 분석 중 로딩 (보드 위 로딩 레이어 .Dim · .AILoading)
+   로딩 영역 · 로딩 문구는 같은 레이어라 함께 나타나고 함께 사라지므로 한 파일에 두 묶음으로 둠
+   ════════════════════════════════════════════════════ */
+
+/* ── 로딩 영역 ──────────────────────────────────────── */
+
+/* 중요: 분석 중엔 보드 안 옷(상의 · 팬츠)만 남기고 다른 UI(태그 · 모자 · 신발 · 핀 · [다른 추천])는 아예 숨긴 뒤 보드 전체를 블러
+   블러만 걸면 다른 UI가 뿌옇게 비쳐 보이므로 display: none 으로 자리 자체를 없앰 */
+.Screen:not(.is-complete) .CompleteOnly,
+.Dim[hidden], .AILoading[hidden] { display: none; }
+.Screen:not(.is-complete) .Board { filter: blur(var(--board-blur)); }
+.Dim { background: rgb(255 255 255 / var(--board-dim-opacity)); }
+
+.Dim,
+.AILoading,
+.Effect,
+.InnerGlow {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+}
+.Dim,
+.Effect { pointer-events: none; }
+.AILoading,
+.Effect { overflow: hidden; }
+
+/* 이너글로우: 보드 가장자리를 따라 그라디언트 빛이 돎 */
+@property --inner-glow-angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 180deg;
+}
+
+@keyframes InnerGlowRotate {
+    from { --inner-glow-angle: 180deg; }
+    to { --inner-glow-angle: 540deg; }
+}
+
+.InnerGlow {
+    opacity: var(--inner-glow-opacity);
+    filter: blur(var(--inner-glow-blur));
+}
+
+.InnerGlow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: var(--inner-glow-width);
+    border-radius: inherit;
+    background: conic-gradient(from var(--inner-glow-angle), var(--ai-effect-color-1) 0deg, var(--ai-effect-color-2) 90deg, var(--ai-effect-color-3) 225deg, var(--ai-effect-color-1) 360deg);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    animation: InnerGlowRotate var(--inner-glow-duration) linear infinite;
+}
+
+/* ── 로딩 문구 (AI 아이콘 + 문구) ──────────────────────── */
+
+/* AI 아이콘 모션은 공통 컴포넌트 ../../src/components/IconAILoading/img-css (1.8s) */
+.IconAIContainer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+}
+
+.IconAI {
+    position: relative;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    flex: none;
+}
+
+.LoadingMsg { position: relative; z-index: 1; text-align: center; }
+.LoadingMsg p { margin: 0; }
+.LoadingMsg p {
+    position: relative;
+    color: var(--loading-msg-color);
+    font-size: var(--loading-msg-size);
+    font-weight: var(--loading-msg-weight);
+    line-height: var(--loading-msg-line-height);
+}
+.LoadingMsg p[data-text]::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    background-image: linear-gradient(var(--loading-msg-angle), transparent 0%, var(--loading-msg-highlight-color) 50%, transparent 100%);
+    background-size: var(--loading-msg-width) 100%;
+    background-repeat: no-repeat;
+    background-position: -100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: LoadingMsgShimmer var(--loading-msg-duration) linear infinite;
+}
+
+@keyframes LoadingMsgShimmer {
+    from { background-position: -100% 0; }
+    to { background-position: 200% 0; }
+}
+
+/* ── 추천 완료 때 사라짐 (2장): 로딩 레이어 전체 페이드아웃 후 숨김(JS hidden) ── */
+/* 완료 상태에서도 페이드가 끝날 때까지 로딩 효과를 유지합니다. */
+.Dim, .AILoading { transition: opacity var(--loading-fade-duration) var(--loading-fade-easing); }
+.Screen.is-complete .Dim, .Screen.is-complete .AILoading { opacity: 0; pointer-events: none; }
+.Screen.is-resetting .Dim, .Screen.is-resetting .AILoading { transition: none; }   /* 다시 재생: 바로 처음 모습 */
+
+@media (prefers-reduced-motion: reduce) {
+    .InnerGlow::before {
+        animation: none;
+        --inner-glow-angle: 180deg;
+    }
+    .Screen .Dim, .Screen .AILoading { transition: none; }
+    .Screen .LoadingMsg p[data-text]::after { animation: none; }
+}

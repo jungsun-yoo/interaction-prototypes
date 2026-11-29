@@ -1,0 +1,50 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 값(변수) 전부 · 이 파일만 고치면 시간 · 크기 · 색을 바꿀 수 있음
+   최종 공유본(yjs-ixd.com/musinsa/2026/1012_AICodi/ImgGeneration/) index.html <style> 의 값
+   ════════════════════════════════════════════════════ */
+:root {
+    /* ① 도트 구름 (가이드 1장) — 도트는 고정, 구름 마스크 2개가 떠다님 */
+    --dot-color: #cccccc; /* MDS gray400 */
+    --dot-size: 2px; /* 도트 지름 */
+    --dot-spacing: 12px; /* 도트 중심 간격 */
+    /* 구름: 크기는 이미지 영역 대비 반지름(%) */
+    --dot-cloud-1-radius-x: 25%;
+    --dot-cloud-1-radius-y: 25%;
+    --dot-cloud-2-radius-x: 40%;
+    --dot-cloud-2-radius-y: 40%;
+    --dot-cloud-1-opacity: 1; /* 구름 1 농도: 0~1, 이동 중 농도 변화에 곱함 */
+    --dot-cloud-2-opacity: 1; /* 구름 2 농도: 0~1 */
+    --dot-cloud-1-duration: 7s;
+    --dot-cloud-2-duration: 9.5s;
+    --dot-cloud-1-delay: -0.78s; /* 음수이면 진행 중인 지점에서 시작 */
+    --dot-cloud-2-delay: -4.74s;
+    --dot-cloud-easing: ease-in-out; /* MDS 외 */
+    --dot-cloud-solid-stop: 44%; /* 작을수록 가장자리의 흐린 영역이 넓어짐 */
+    --dot-cloud-soft-stop: 72%; /* 농도가 절반이 되는 지점. 위 값~100% 사이 */
+
+    /* ② 로딩 문구 (가이드 2장) — AI 아이콘 · 보호영역 · 문구 빛 · 진행 */
+    --IconAILoading-time: 1.8s;
+    /* 문구 뒤 정적 타원 보호영역 */
+    --loading-msg-protection-color: #fff; /* 보호영역 색상: 화면 배경색에 맞춤 */
+    --loading-msg-protection-width: 180%;
+    --loading-msg-protection-height: 250%;
+    --loading-msg-protection-solid-stop: 44%; /* 작을수록 부드러운 경계가 넓어짐 */
+    /* 문구 색 · 빛 지나감 */
+    --loading-msg-color: rgb(0 0 0 / 0.45);
+    --loading-msg-highlight-color: #fff;
+    --loading-msg-duration: 3s; /* 빛이 한 번 지나가는 시간 */
+    --loading-msg-angle: 90deg;
+    --loading-msg-width: 20%; /* 텍스트 전체 너비 기준 */
+    /* 생성 시간 (프로토타입): 문구 3구간 · 0 → 99%, 끝나면 완료 (src/js/index.js, 3차 공유 값) */
+    --generation-loading-duration: 10s;
+
+    /* ③ 하단 버튼 로딩 아이콘 (가이드 3장): 무신사 다이나믹 로딩 공통 컴포넌트 값 그대로
+       (../src/components/DynamicLoading — 크기 12 · 두께 2 · 1.4s · 검정 배경용) */
+
+    /* ④ 완료 이미지 등장 (가이드 4장, 3차 공유 값) — 로딩 효과 페이드아웃 · 완성 이미지 사선 마스크 */
+    --loading-fade-duration: 400ms;
+    --loading-fade-easing: var(--mds-motion-ease);
+    --image-mask-duration: 600ms;
+    --image-mask-angle: 105deg;
+    --image-mask-easing: var(--mds-motion-power1-easeInOut);
+}
