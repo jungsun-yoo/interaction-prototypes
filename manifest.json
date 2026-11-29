@@ -164,6 +164,21 @@
       "desc": "화면 높이에 맞춰 게이트웨이 너비를 줄이는 TO-BE 기준과 기기별 비교"
     },
     {
+      "id": "1027_ai-closet",
+      "title": "AI 옷장",
+      "date": "2026-10-27",
+      "team": "Engagement",
+      "path": "2026/1027_ai-closet/1st/",
+      "round": "1st",
+      "open": "recommend",
+      "tags": [
+        "ai",
+        "마이클로젯"
+      ],
+      "thumb": "thumb.webp",
+      "desc": "AI 코디 추천 · 아이템 변경 · 이미지 분석 · 이미지 생성 로딩과 FAB 인터랙션"
+    },
+    {
       "id": "1020_cs_ai-floating-button",
       "title": "CS AI Floating",
       "date": "2026-10-20",
