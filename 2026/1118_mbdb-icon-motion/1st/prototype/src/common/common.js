@@ -42,7 +42,11 @@ var pageScroll = (function () {
         if (window.parent !== window && window.parent.CONFIG) { apply(window.parent.CONFIG.title); return; }
     } catch (e) { /* 다른 출처면 부모를 못 읽음 → 아래에서 파일로 읽기 */ }
     if (!window.fetch) return;
-    fetch('../index.html', { cache: 'no-cache' })
+    /* 인덱스 위치: 기본 ../index.html, 폴더가 한 단계 더 깊으면 <html data-index-path="../../index.html">, 빈 값이면 읽지 않음(전달용 zip) */
+    var indexPath = document.documentElement.getAttribute('data-index-path');
+    if (indexPath === null) indexPath = '../index.html';
+    if (!indexPath) return;
+    fetch(indexPath, { cache: 'no-cache' })
         .then(function (res) { return res.ok ? res.text() : ''; })
         .then(function (html) {
             var match = html.match(/var CONFIG = \{[\s\S]*?\btitle:\s*'([^']*)'/);
@@ -241,7 +245,21 @@ var protoOptions = (function () {
             root.setAttribute('data-' + key, value);
             if (NUMBER_RE.test(value)) root.style.setProperty('--opt-' + key, value);
         });
+        /* 값이 바뀐 걸 JS 로 알아야 하는 프로토타입용 (타이머 등): window 'proto-options' 이벤트 */
+        try { window.dispatchEvent(new CustomEvent('proto-options', { detail: { options: options || {} } })); } catch (e) { /* 아주 옛 브라우저 */ }
     }
+    /* 인덱스 옵션 카드 버튼 → window 'proto-action' 이벤트 (e.detail.id). 인덱스가 바로 부르거나, 폰은 서버 라이브 신호로 */
+    function action(id) {
+        if (typeof id !== 'string' || !KEY_RE.test(id)) return;
+        try { window.dispatchEvent(new CustomEvent('proto-action', { detail: { id: id } })); } catch (e) { /* 아주 옛 브라우저 */ }
+    }
+    /* 프로토타입 상태 → 인덱스 옵션 카드 상태 표시 { id, status }: protoOptions.report({ state: '로딩 완료' }). 인덱스 밖(폰)에서는 아무 일 없음 */
+    function report(values) {
+        if (window.parent === window || !values || typeof values !== 'object') return;
+        try { window.parent.postMessage({ type: 'proto-status', values: values }, location.origin); } catch (e) { /* 다른 출처 */ }
+    }
+    /* 지금 옵션 값 (<html data-id>) */
+    function get(id) { return root.getAttribute('data-' + id); }
 
     var fromUrl = {};
     new URLSearchParams(location.search).forEach(function (value, key) {
@@ -253,7 +271,10 @@ var protoOptions = (function () {
     try { inIndex = window.parent !== window && !!window.parent.CONFIG; } catch (e) { /* 다른 출처 */ }
     if (!inIndex && window.EventSource) {
         /* scope: 인덱스 폴더 (/1st/prototype/Type_1.html → /1st) */
-        var scope = location.pathname.replace(/\/[^\/]*$/, '').replace(/\/prototypes?$/, '') || '/';
+        /* prototype(s)/ 아래 한 단계 더 깊은 화면(/1st/prototype/aiPhotoAnalysis/index.html)도 → /1st */
+        var scope = (/\/prototypes?\//.test(location.pathname)
+            ? location.pathname.replace(/\/prototypes?\/.*$/, '')
+            : location.pathname.replace(/\/[^\/]*$/, '')) || '/';
         var stream = new EventSource('/api/options/stream?scope=' + encodeURIComponent(scope));
         stream.onmessage = function (e) {
             try { apply(JSON.parse(e.data)); } catch (err) { /* 잘못된 값은 무시 */ }
@@ -269,6 +290,7 @@ var protoOptions = (function () {
         live.onmessage = function (e) {
             var msg;
             try { msg = JSON.parse(e.data); } catch (err) { return; }
+            if (msg.type === 'action') { action(msg.id); return; } /* 인덱스 옵션 카드 버튼 */
             var onlyIndex = msg.type === 'change' && (msg.files || []).every(function (f) { return /\/index\.html$/.test(f) && f.split('/').length === 3; });
             if ((msg.type === 'replay' || msg.type === 'change') && !onlyIndex) location.reload();
         };
@@ -277,7 +299,7 @@ var protoOptions = (function () {
         };
     }
 
-    return { apply: apply };
+    return { apply: apply, action: action, report: report, get: get };
 })();
 
 /* 페이지 전환: iOS 내비게이션 push(새 페이지로) / pop(뒤로) — iPhone 화면 녹화 실측 (2026-11-14)

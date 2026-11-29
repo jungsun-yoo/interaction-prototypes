@@ -333,7 +333,7 @@ img {
         html:not(.proto-play) .내-요소 {animation-play-state: paused;}
       proto-play 는 준비 끝 신호와 같은 때(페이드가 끝난 뒤) 붙음 → JS의 protoReady.then 과 같은 기준
     - 상태바(z 30)까지 덮음 (가림막 z 31): 준비가 끝나야 상태바도 화면과 함께 나타남
-    - 폰 옆 패널 구조(--phone-screen-w 지정, ProtoSpec · 옵션창)면 폰 화면만 덮고 로고도 폰 화면 가운데.
+    - 폰 옆 패널 구조(--phone-screen-w 지정, 예전 방식 extras/proto-spec · 옵션창)면 폰 화면만 덮고 로고도 폰 화면 가운데.
       폰 화면 모서리가 둥글면 .phone { --proto-loading-radius: 48px; } 처럼 맞춤 (실제 폰에서는 화면 전체)
 ───────────────────────────── */
 .phone {

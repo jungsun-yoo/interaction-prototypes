@@ -185,6 +185,19 @@ img {
   user-select: none;
 }
 
+/* 크기 고정 이미지 (.proto-img): 이미지가 아직 안 왔거나 못 불러와도 자리가 원래 크기로 잡히게
+   height: auto 만 두면 비율을 몰라 iPhone 사파리에서 빈 자리가 정사각형 등으로 커짐 → 비율(aspect-ratio)을 같이 지정
+   사용: <img class="proto-img" style="--w: 315; --h: 94" src="…" width="315" height="94" alt="">
+         디자인 px 그대로 보이고, 화면이 그보다 좁으면 비율대로 줄어듦
+   다른 이미지도 CSS 에서 width·height(또는 width + aspect-ratio)를 꼭 지정하고 height: auto 만 쓰지 않는다 */
+.proto-img {
+  display: block;
+  width: calc(var(--w) * 1px);
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: var(--w) / var(--h);
+}
+
 /* ─────────────────────────────
     Phone — 모바일 반응형 (--mobile-min-w ~ --mobile-max-w)
 ───────────────────────────── */
@@ -320,6 +333,8 @@ img {
         html:not(.proto-play) .내-요소 {animation-play-state: paused;}
       proto-play 는 준비 끝 신호와 같은 때(페이드가 끝난 뒤) 붙음 → JS의 protoReady.then 과 같은 기준
     - 상태바(z 30)까지 덮음 (가림막 z 31): 준비가 끝나야 상태바도 화면과 함께 나타남
+    - 폰 옆 패널 구조(--phone-screen-w 지정, 예전 방식 extras/proto-spec · 옵션창)면 폰 화면만 덮고 로고도 폰 화면 가운데.
+      폰 화면 모서리가 둥글면 .phone { --proto-loading-radius: 48px; } 처럼 맞춤 (실제 폰에서는 화면 전체)
 ───────────────────────────── */
 .phone {
   --proto-loading-bg: var(--mds-color-gray100);
@@ -336,16 +351,19 @@ img {
   z-index: 31; /* 상태바(30)보다 위 */
   pointer-events: none;
 }
-/* 가림막 */
+/* 가림막: 폰 화면만 (폰 옆 패널이 있으면 --phone-screen-w 만큼) */
 .phone::before {
   inset: 0;
+  right: auto;
+  width: var(--phone-screen-w, 100%);
+  border-radius: var(--proto-loading-radius, 0);
   background: var(--proto-loading-bg);
   animation: proto-loading-failsafe 0s 6s forwards; /* JS가 실패해도 6초 뒤 걷힘 */
 }
 /* 로고 로딩: MUSINSA 워드마크(81×20 비율 = 130×32)를 마스크로, 바탕은 로고색 위로 그라디언트가 지나감 */
 .phone::after {
   top: 50%;
-  left: 50%;
+  left: calc(var(--phone-screen-w, 100%) / 2); /* 폰 화면 가운데 */
   width: var(--proto-loading-w);
   height: var(--proto-loading-h);
   transform: translate(-50%, -50%);
@@ -374,3 +392,8 @@ html.proto-slow.proto-ready .phone::before,
 html.proto-slow.proto-ready .phone::after {transition: opacity 0.1s linear, visibility 0s 0.1s;}
 html[data-loading="off"] .phone::before,
 html[data-loading="off"] .phone::after {content: none;}
+/* 실제 폰(터치 기기): 화면 전체를 덮고 로고는 가운데 (폰 옆 패널은 숨겨져 있음) */
+@media (hover: none), (pointer: coarse) {
+  .phone::before {width: auto; right: 0; border-radius: 0;}
+  .phone::after {left: 50%;}
+}
