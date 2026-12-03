@@ -179,6 +179,19 @@
       "desc": "AI 코디 추천 · 아이템 변경 · 이미지 분석 · 이미지 생성 로딩과 FAB 인터랙션"
     },
     {
+      "id": "1023_quickfilter-motion",
+      "title": "[PLP] 퀵필터 모션",
+      "date": "2026-10-23",
+      "team": "Core UX",
+      "path": "2026/1023_quickfilter-motion/",
+      "tags": [
+        "퀵필터",
+        "로티"
+      ],
+      "thumb": "thumb.webp",
+      "desc": "퀵필터 아이콘 8종 모션을 로티 · SVG 인라인 · 이미지+CSS 로 비교"
+    },
+    {
       "id": "1020_cs_ai-floating-button",
       "title": "CS AI Floating",
       "date": "2026-10-20",
