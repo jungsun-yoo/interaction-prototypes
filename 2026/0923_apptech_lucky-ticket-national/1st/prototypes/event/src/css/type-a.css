@@ -1,0 +1,224 @@
+@charset "UTF-8";
+/* ════════════════════════════════════════════════════
+   Event A타입 · 스크래치 — 카드를 한 번에 50% 이상 긁으면 결과로 (js/type-a.js)
+   - 앱바 · 하단 플로팅 · 폰 안 배치는 layout.css, 결과 화면은 result.css
+   ════════════════════════════════════════════════════ */
+
+:root {
+    --scratch-size: 240px;
+}
+
+.main {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100%; /* 폰(.scroll-area) 높이 */
+    margin: 0 auto;
+    overflow: hidden;
+    background: #000;
+    padding-top: 52px;
+}
+
+.keyVisual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    padding: 0 24px;
+}
+
+.scratch {
+    position: relative;
+    width: var(--scratch-size);
+    height: var(--scratch-size);
+    flex-shrink: 0;
+    isolation: isolate;
+}
+
+.back_glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 753px;
+    height: 783px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: -1;
+}
+
+/* Capture gestures outside the animated 3D subtree. */
+.scratch_container {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    perspective: 800px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: crosshair;
+}
+
+.scratch_inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    transform-style: preserve-3d;
+    transition: transform 0.2s var(--mds-motion-ease);
+}
+
+.scratch_inner.is-ready {
+    transform: scale(1.07);
+}
+
+.rotate_x, .rotate_y {
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+}
+
+/* Native ease-in-out is retained: it differs from MDS power1-easeInOut. */
+.scratch_inner.is-ready .rotate_x {
+    animation: floatX 5s ease-in-out infinite;
+}
+
+.scratch_inner.is-ready .rotate_y {
+    animation: floatY 7s ease-in-out infinite;
+}
+
+.scratch_area {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* Clip and composite the cover and reveal as one flat card surface. */
+    overflow: hidden;
+    isolation: isolate;
+    transform-style: flat;
+}
+
+.scratch_back {
+    z-index: 0;
+}
+
+#scratchCanvas {
+    z-index: 1;
+}
+
+
+.scratch_back, #scratchCanvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    object-fit: cover;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.scratch_back {
+    left: 1px;
+    top: 1px;
+    width: calc(100% - 2px);
+    height: calc(100% - 2px);
+}
+#scratchCanvas {
+    width: 100%;
+    height: 100%;
+}
+
+
+/* Keep the supplied cover visible before canvas initialization, too. */
+#scratchCanvas {
+    background: url("../img/type-a/scratch.png") center / cover no-repeat;
+}
+
+.shine-x {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.shine-y {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 50%,
+        rgba(255, 255, 255, .35) 0%,
+        rgba(255, 255, 255, .1) 35%,
+        transparent 75%);
+    mix-blend-mode: screen;
+}
+
+.scratch_inner.is-ready .shine-x {
+    animation: shineX 7s ease-in-out infinite;
+}
+
+.scratch_inner.is-ready .shine-y {
+    animation: shineY 5s ease-in-out infinite;
+}
+
+.scratch-info {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: 100%;
+    transform: translate(-50%, -50%);
+    color: #f5f5f5;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 24px;
+    text-align: center;
+    text-shadow: 0 0 20px rgba(0, 0, 0, .8), 0 0 2px rgba(0, 0, 0, .2);
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 0.2s var(--mds-motion-ease);
+}
+
+.description {
+    position: relative;
+    width: 100%;
+    color: rgba(255, 255, 255, .6);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 18px;
+    text-align: center;
+}
+
+@keyframes floatX {
+    0%, 100% { transform: rotateX(-6deg); }
+    50% { transform: rotateX(6deg); }
+}
+
+@keyframes floatY {
+    0%, 100% { transform: rotateY(-8deg); }
+    50% { transform: rotateY(8deg); }
+}
+
+@keyframes shineX {
+    0%, 100% { transform: translateX(-30px); }
+    50% { transform: translateX(30px); }
+}
+
+@keyframes shineY {
+    0%, 100% { transform: translateY(-30px); }
+    50% { transform: translateY(30px); }
+}
+
+
+.scratch_container.has-scratched .scratch-info {
+    opacity: 0;
+    transition: none;
+}
+
+.scratch_container.is-scratching .shine-x {
+    visibility: hidden;
+}

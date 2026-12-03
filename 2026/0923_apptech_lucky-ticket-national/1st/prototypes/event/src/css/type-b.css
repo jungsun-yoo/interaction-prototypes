@@ -1,0 +1,449 @@
+@charset "UTF-8";
+/* ════════════════════════════════════════════════════
+   Event B타입 · 카드 선택 — 9장 중 한 장을 고르면 뒤집고 결과로 (js/type-b.js)
+   - 앱바 · 하단 플로팅 · 폰 안 배치는 layout.css, 결과 화면은 result.css
+   - 모션 값은 아래 :root 변수에서 한곳에 조절
+   ════════════════════════════════════════════════════ */
+
+/* 모션 설정: 등장 · 선택 · 회전 · 퇴장 */
+:root {
+    /* -----------------------------------------------------------------------------
+    * 카드 부채꼴 등장 옵션
+    */
+    --card-fan-fade-delay: .5s;     /* 카드 등장 대기 시간 */
+    --card-fan-fade-duration: .3s;  /* 카드 등장 시간 */
+    --card-fan-fade-easing: ease;
+    
+    --card-fan-delay: .8s;       /* 부채꼴 펼침 시작 대기 시간 */
+    --card-fan-duration: .4s;   /* 부채꼴 펼침 시간 */
+    --card-fan-easing: var(--mds-motion-power4-easeInOut);
+    
+    --card-fan-angle-step: 8deg; /* 5번을 중심으로 카드별 각도 간격 */
+    --card-fan-origin-y: 200%;
+    --card-fan-bottom: -20px; /* 확보된 카드 영역 하단에서의 거리 */
+
+    /* -----------------------------------------------------------------------------
+    * 카드 위치 이동 옵션
+    */
+    --card-deal-delay: .3s; /* 부채꼴 펼침·페이드인 완료 후 대기 */
+    --card-deal-duration: .35s; /* 각 카드가 제자리로 이동하는 시간 */
+    --card-deal-stagger: .1s; /* 1 → 9번 순서의 출발 간격 */
+    --card-deal-easing: var(--mds-motion-power3-easeInOut);
+
+    /* -----------------------------------------------------------------------------
+    * 카드 루핑 빛 효과 옵션
+    */
+    --card-stagger: .2s;            /* 대각선 묶음별 반복 라이팅 간격 */
+    --card-loop-delay: -1.0s;       /* 카드 등장 후, 루핑 빛효과 시작 시간 */
+    --card-loop-duration: 3s;       /* 루핑 빛효과 반복 시간 */
+    --card-loop-stagger: var(--card-stagger); /* 루핑 빛효과 간격 */
+    --card-loop-opacity: .8;       /* 루핑 빛효과 불투명도 */
+
+    /* -----------------------------------------------------------------------------
+    * 타이틀 & 디스크립션 등장
+    */
+    --intro-title-delay: 1.2s;          
+    --intro-title-duration: 1s;
+    --intro-title-distance: 14px;
+    --intro-title-easing: var(--mds-motion-power3-easeOut);
+
+    --intro-description-delay: 1.2s;    
+    --intro-description-duration: .3s;
+    --intro-description-easing: ease;
+
+    /* -----------------------------------------------------------------------------
+    * 선택된 카드 눌림 효과 
+    */
+    --card-press-scale: .93;        /* 누르는 동안의 카드 크기 */
+    --card-press-duration: .2s;     /* 누를 때 축소 시간 */
+    --card-release-duration: .6s;   /* 놓을 때 원래 크기로 복원하는 시간 */
+    --card-press-easing: ease;
+
+    /* ----------------------------------------------------------------------------- 
+    * 카드 선택 후 타이틀 전환 등장 
+    */
+    --result-title-duration: 0.8s;
+    --result-title-distance: 10px;
+    --result-title-stagger: .1s;
+    --result-title-easing: var(--mds-motion-power3-easeInOut);
+    
+    /* ----------------------------------------------------------------------------- 
+    * 카드 회전 옵션
+    */
+    --card-perspective: 1200px;     /* 카드 회전 원근감, 낮을수록 왜곡 */
+    --card-flip-duration: 0.6s;     /* 카드 회전 시간 */
+    --card-flip-easing: var(--mds-motion-power3-easeInOut); /* 카드 회전 가속도 */
+
+    /* ----------------------------------------------------------------------------- 
+    * 선택한 카드 회전 
+    */
+    --card-flip-delay: 1.0s;            /* 카드 선택 시점부터 회전 시작까지 대기: 타이틀이 변하는 시간 확보 위해 */
+
+    /* ----------------------------------------------------------------------------- 
+    * 선택한 카드 퇴장 옵션
+    */
+    --card-selected-exit-duration: .3s; /* 선택 카드 X축 퇴장 시간 */
+    --card-selected-exit-delay: .3s;    /* 선택 카드 퇴장 대기 시간 - 미선택카드가 사라지기 시작한 후 얼마동안 머물 것인지 */
+    --card-selected-exit-angle: 90deg;  /* 선택 카드 X 축 회전 각도 */
+    --card-selected-exit-easing: var(--mds-motion-power2-easeIn);
+
+    /* ----------------------------------------------------------------------------- 
+    * 미선택 카드 딤드 처리
+    */
+    --card-unselected-opacity: .2;
+    --card-dim-duration: .3s;
+    --card-dim-easing: ease;
+
+    /* ----------------------------------------------------------------------------- 
+    * 미선택 카드 회전 및 사라짐 옵션
+    */
+    --card-flip-unselected-delay: 0s;   /* 미선택 카드들의 회전대기 시간 - 0: 선택카드와 동시에 회전 시작 */
+    --card-exit-distance: 60px;         /* 미선택 카드가 아래로 이동하는 거리 */
+    --card-exit-duration: .5s;          /* 미선택 카드 사라지는 시간과 이징 */
+    --card-exit-easing: var(--mds-motion-power2-easeIn);
+    --card-exit-delay: .5s;             /* 미선택 카드 회전 완료 후 대기 - 결과 화면 넘어가기 전에 대기 시간*/
+    --card-exit-start: calc(max(0s, var(--card-flip-duration) + var(--card-flip-unselected-delay)) + var(--card-exit-delay));
+    --card-exit-rotation-min: 4;   /* 랜덤 Z 회전 최소 크기 (단위 없이 입력) */
+    --card-exit-rotation-max: 10;   /* 랜덤 Z 회전 최대 크기, 0이면 회전 없음 */
+    --card-exit-rotation-easing:  var(--mds-motion-power1-easeIn);
+
+    /* ----------------------------------------------------------------------------- 
+    * 타이틀 · 배경 글로우 · 안내 문구 퇴장
+    */
+    --scene-exit-duration: .2s;
+    --scene-exit-easing: ease;
+}
+
+.main {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    background: #000;
+    color: #fff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100%; /* 폰(.scroll-area) 높이 */
+    padding: 76px 15px;
+}
+
+.keyVisual {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+}
+
+.title {
+    position: relative;
+    z-index: 1;
+    font-size: 20px;
+    line-height: 26px;
+    font-weight: 500;
+    text-align: center;
+}
+
+.cards {
+    position: relative;
+    width: 290px;
+}
+
+.resultTitleLine { display: block; white-space: nowrap; }
+
+.title.is-result-entering .resultTitleLine {
+    animation: resultTitleIn var(--result-title-duration) var(--result-title-easing) both;
+    animation-delay: calc(var(--title-line-index) * var(--result-title-stagger));
+}
+
+@keyframes resultTitleIn {
+    from {
+        opacity: 0;
+        transform: translateY(var(--result-title-distance));
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.back_glow {
+    position: absolute;
+    width: 753px;
+    height: 783px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -40%);
+    pointer-events: none;
+}
+
+.cards_container {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 86px);
+    /* JS로 카드가 생성되기 전에도 3행과 간격을 포함한 374px 높이를 확보합니다. */
+    grid-template-rows: repeat(3, 114px);
+    gap: 16px;
+}
+
+.card {
+    display: block;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    perspective: var(--card-perspective);
+    position: relative;
+    width: 86px;
+    height: 114px;
+    --card-index: 0;
+    scale: 1;
+    transition: scale var(--card-release-duration) var(--card-press-easing);
+}
+
+/* 대각선 순서: 1 → 2·4 → 3·5·7 → 6·8 → 9 */
+.card:nth-child(2),
+.card:nth-child(4) {
+    --card-index: 1;
+}
+
+.card:nth-child(3),
+.card:nth-child(5),
+.card:nth-child(7) {
+    --card-index: 2;
+}
+
+.card:nth-child(6),
+.card:nth-child(8) {
+    --card-index: 3;
+}
+
+.card:nth-child(9) {
+    --card-index: 4;
+}
+
+@keyframes cardFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.card_back,
+.card_result {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.cardLightDefs {
+    position: absolute;
+    pointer-events: none;
+}
+
+.card_light_loop {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    visibility: hidden;
+}
+
+/* 9장 모두 도착한 뒤 시작합니다. 음수 딜레이는 0으로 제한합니다. */
+.cards_container.is-intro-complete .card_light_loop {
+    visibility: visible;
+    --card-loop-start: calc(max(0s, var(--card-loop-delay)) + var(--card-index) * var(--card-loop-stagger));
+    animation: cardFadeIn .2s ease both;
+    animation-delay: var(--card-loop-start);
+}
+
+.cards_container.is-intro-complete .card_light_loop_sweep {
+    opacity: var(--card-loop-opacity);
+    animation: cardLightLoop var(--card-loop-duration) linear infinite both;
+    animation-delay: var(--card-loop-start);
+}
+
+/* 반복 시간의 앞 절반은 이동, 뒤 절반은 대기합니다. */
+@keyframes cardLightLoop {
+    0% {
+        transform: translate(-242.7477417px, -94.9371948px);
+        animation-timing-function: cubic-bezier(.6, 0, .4, 1);
+    }
+
+    50%, 100% {
+        transform: translate(464.0667572px, 489.1370544px);
+    }
+}
+
+.description {
+    position: relative;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    text-align: center;
+    color: rgba(255, 255, 255, .6);
+}
+
+/* 누름 반응은 등장 이동·회전(transform)과 별도로 적용합니다. */
+.card:not([aria-disabled="true"]).is-pressed {
+    scale: var(--card-press-scale);
+    transition-duration: var(--card-press-duration);
+}
+
+/* 회전 컨테이너에는 opacity/filter/overflow를 적용하지 않습니다. */
+.card_rotator {
+    display: block;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transform: rotateY(0deg);
+    transition: transform var(--card-flip-duration) var(--card-flip-easing);
+}
+
+.card_face {
+    display: block;
+    position: absolute;
+    inset: 0;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+.card_face_back {
+    transform: rotateY(0deg);
+    opacity: 1;
+    transition: opacity var(--card-dim-duration) var(--card-dim-easing);
+}
+.cards_container.has-selection .card:not(.is-selected) .card_face_back {
+    opacity: var(--card-unselected-opacity);
+}
+.card_face_front { transform: rotateY(180deg); }
+
+/* 결과 문구도 앞면에 포함하여 이미지와 함께 뒤집힙니다. */
+.card_result_text {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: #ccc;
+    font-family: "Pretendard", -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 22px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.card.is-selected .card_result_text { color: #245eff; }
+
+.cards_container.is-revealed .card_rotator { transform: rotateY(180deg); }
+.cards_container.is-revealed .card:not(.is-selected) .card_rotator {
+    transition-delay: var(--card-flip-unselected-delay);
+}
+/* 미선택 카드 퇴장 시작 후 추가 대기하고, 선택 카드를 X축으로 접습니다. */
+.cards_container.is-revealed .card.is-selected .card_rotator {
+    animation: selectedCardExit var(--card-selected-exit-duration) var(--card-selected-exit-easing) forwards;
+    animation-delay: calc(var(--card-exit-start) + var(--card-selected-exit-delay));
+}
+
+@keyframes selectedCardExit {
+    from {
+        transform: rotateX(0deg) rotateY(180deg);
+        visibility: visible;
+    }
+    to {
+        transform: rotateX(var(--card-selected-exit-angle)) rotateY(180deg);
+        visibility: hidden;
+    }
+}
+/* 회전이 끝난 뒤 미선택 카드만 이동·페이드아웃합니다. */
+.cards_container.is-revealed .card:not(.is-selected) {
+    animation:
+        cardExit var(--card-exit-duration) var(--card-exit-easing) forwards,
+        cardExitRotate var(--card-exit-duration) var(--card-exit-rotation-easing) forwards;
+    animation-delay:
+        var(--card-exit-start),
+        var(--card-exit-start);
+}
+
+/* 카드 퇴장과 같은 기준 시점에 타이틀·배경광·안내를 숨깁니다. */
+.keyVisual.is-revealed > .title,
+.keyVisual.is-revealed .back_glow,
+.keyVisual.is-revealed > .description {
+    animation: sceneExit var(--scene-exit-duration) var(--scene-exit-easing) forwards;
+    animation-delay: var(--card-exit-start);
+}
+
+@keyframes sceneExit {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+@keyframes cardExit {
+    from {
+        translate: 0 0;
+        opacity: 1;
+    }
+    to {
+        translate: 0 var(--card-exit-distance);
+        opacity: 0;
+    }
+}
+
+@keyframes cardExitRotate {
+    from { rotate: 0deg; }
+    to { rotate: var(--card-exit-rotation, 0deg); }
+}
+
+.card[aria-disabled="true"] { cursor: default; }
+.card:focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 10px; }
+
+/* 겹친 카드 전체를 한 번에 합성해 불투명도 누적을 방지합니다.
+   backwards는 대기 중만 첫 값을 유지하며, 완료 후 opacity 효과는 해제됩니다. */
+.cards_container.is-fan-preview {
+    animation: cardFadeIn var(--card-fan-fade-duration) var(--card-fan-fade-easing) var(--card-fan-fade-delay) backwards;
+}
+
+/* 등장 중에는 그리드 공간을 유지하며, 하단 부채꼴에서 제자리로 이동합니다. */
+.cards_container.is-fan-preview .card {
+    position: absolute;
+    left: calc(50% - 43px);
+    bottom: var(--card-fan-bottom);
+    transform-origin: 50% var(--card-fan-origin-y);
+    transform: rotate(calc(var(--card-fan-order) * var(--card-fan-angle-step)));
+    z-index: var(--card-fan-layer);
+    animation: cardFanOpen var(--card-fan-duration) var(--card-fan-easing) var(--card-fan-delay) both;
+}
+
+/* 맨 왼쪽(9번) 각도에 모였다가 오른쪽으로 펼칩니다. */
+@keyframes cardFanOpen {
+    from { transform: rotate(calc(-4 * var(--card-fan-angle-step))); }
+    to { transform: rotate(calc(var(--card-fan-order) * var(--card-fan-angle-step))); }
+}
+
+/* 카드 배치 중에는 문구 공간만 유지해 레이아웃 이동을 방지합니다. */
+.keyVisual:not(.is-text-ready) > .title,
+.keyVisual:not(.is-text-ready) > .description {
+    visibility: hidden;
+}
+
+/* 배치 이동 시작 기준으로 문구 등장. 선택 이후의 타이틀 교체·퇴장 모션과 분리합니다. */
+.keyVisual.is-text-ready:not(.is-revealed) > .title:not(.is-result-entering) {
+    animation: introTitleReveal var(--intro-title-duration) var(--intro-title-easing) var(--intro-title-delay) backwards;
+}
+.keyVisual.is-text-ready:not(.is-revealed) > .description {
+    animation: cardFadeIn var(--intro-description-duration) var(--intro-description-easing) var(--intro-description-delay) backwards;
+}
+@keyframes introTitleReveal {
+    from { opacity: 0; transform: translateY(var(--intro-title-distance)); }
+    to { opacity: 1; transform: translateY(0); }
+}

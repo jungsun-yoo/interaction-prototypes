@@ -1,0 +1,94 @@
+@charset "UTF-8";
+/* ════════════════════════════════════════════════════
+   Intro B — 행운권 이벤트 소개 화면
+   - 폰트(Pretendard) · 리셋 · 스크롤 영역(.scroll-area)은 공통(dsFont CDN · ../src/common/common.css)
+   - 화면 크기·위치는 공유 틀 .phone, 상태바(45)는 앱바 배경 위에 투명하게 겹침
+   ════════════════════════════════════════════════════ */
+
+body { -webkit-font-smoothing: antialiased; }
+img { display: block; }
+
+.Intro_B { background: #000; color: #fff; }
+.main { padding-top: 52px; }
+
+/* ── 앱바: 상태바 영역까지 덮음 · 52 이상 스크롤하면 어두운 배경 (script.js) ── */
+.AppBar { position: absolute; top: 0; left: 0; z-index: 10; display: flex; justify-content: space-between; width: 100%; height: calc(52px + var(--status-bar-h)); padding-top: var(--status-bar-h); background: transparent; transition: background-color .3s ease; }
+.AppBar.is-scrolled { background: rgba(0, 0, 0, .8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+
+/* ── 헤더: 제목 + 떠 있는 이미지 카드 ── */
+.header { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; gap: 20px; height: 469px; padding: 0 24px; }
+.title_wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 343px; }
+.title { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.title h1 { font-size: 20px; line-height: 26px; font-weight: 500; text-align: center; white-space: nowrap; }
+.timer { padding: 4px 10px; border-radius: 16px; background: rgba(0, 0, 0, .2); color: rgba(255, 255, 255, .8); font-size: 12px; line-height: 17px; font-weight: 500; }
+
+/* 배경 효과: 헤더 아래 끝에 맞추고 위로는 앱바(52) · 상태바 뒤까지 */
+.header_background { position: absolute; inset: calc(-52px - var(--status-bar-h)) 0 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.brand_blur { position: absolute; left: 50%; bottom: 0; width: 140%; height: auto; aspect-ratio: 1; max-width: none; object-fit: cover; transform: translateX(-50%); filter: blur(80px); }
+.dim { position: absolute; inset: 0; background: rgba(0, 0, 0, .08); }
+.gradient_dim { position: absolute; left: 0; right: 0; bottom: 0; height: 200px; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 5.357%, #000 100%); }
+
+/* 이미지 카드 모션: 위아래(.img_float 4.5s) · X축(.rotate_x 5s) · Y축(.rotate_y 7s) 세 겹이 따로 반복 */
+.img_wrap { position: relative; flex-shrink: 0; width: 327px; height: 327px; perspective: 800px; }
+.img_float { width: 100%; height: 100%; transform-style: preserve-3d; animation: floatVertical 4.5s ease-in-out infinite; }
+.img_wrap .rotate_x, .img_wrap .rotate_y { width: 100%; height: 100%; transform-style: preserve-3d; }
+.img_wrap .rotate_x { animation: floatX 5s ease-in-out infinite; }
+.img_wrap .rotate_y { animation: floatY 7s ease-in-out infinite; }
+/* 둥근 이미지 면은 모션 층과 분리 */
+.img_card { position: relative; width: 100%; height: 100%; border-radius: 24px; overflow: hidden; isolation: isolate; transform-style: flat; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.img_wrap .img_surface { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+@keyframes floatVertical {
+    0%, 100% { transform: translateY(-4px); }
+    50% { transform: translateY(4px); }
+}
+@keyframes floatX {
+    0%, 100% { transform: rotateX(-4deg); }
+    50% { transform: rotateX(4deg); }
+}
+@keyframes floatY {
+    0%, 100% { transform: rotateY(-6deg); }
+    50% { transform: rotateY(6deg); }
+}
+
+/* ── 안내 영역: 메시지 2장 교차 페이드 (2초 유지 · .3초 교차, 한 바퀴 4.6s) ── */
+.content { display: flex; flex-direction: column; align-items: center; gap: 32px; height: 430px; padding: 24px 24px 72px; background: #000; }
+.content_inner { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; width: 100%; }
+.msg_wrap { display: flex; align-items: center; justify-content: center; width: 100%; padding: 12px 10px; border-radius: 8px; background: rgba(255, 255, 255, .1); }
+.msg_viewport { width: 100%; height: 42px; overflow: hidden; }
+.msg_track { position: relative; height: 42px; }
+.msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; height: 42px; animation: fadeMessage 4.6s ease infinite; }
+.msg:nth-child(2) { animation-name: fadeMessageNext; opacity: 0; }
+.msg img { width: auto; height: 42px; }
+
+@keyframes fadeMessage {
+    0%, 43.47826087% { opacity: 1; }
+    50%, 93.47826087% { opacity: 0; }
+    100% { opacity: 1; }
+}
+@keyframes fadeMessageNext {
+    0%, 43.47826087% { opacity: 0; }
+    50%, 93.47826087% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* ── 하단 플로팅: 공유 FAB + 참여하기 버튼 ── */
+.ButtonFloating { position: absolute; bottom: 0; left: 0; z-index: 10; width: 100%; pointer-events: none; }
+.FAB { padding: 12px 10px; }
+.buttonPanel { padding-bottom: var(--safe-area-bottom); background: rgba(0, 0, 0, .8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); } /* 아래 안전영역: 실제 폰 env(), PC 폰 프레임 34 (common.css) */
+.btnArea { padding: 12px 16px; }
+.button { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 8px; background: #ffe500; color: #000; font-size: 14px; line-height: 20px; font-weight: 500; }
+
+/* ── 모션 시작 시점 · 동작 줄이기 ── */
+/* 페이지 로딩이 끝나 화면이 보일 때(proto-play)부터 반복 모션 시작 (common.js) */
+html:not(.proto-play) .img_float,
+html:not(.proto-play) .img_wrap .rotate_x,
+html:not(.proto-play) .img_wrap .rotate_y,
+html:not(.proto-play) .msg { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+    .img_float,
+    .img_wrap .rotate_x,
+    .img_wrap .rotate_y,
+    .msg { animation: none; }
+}

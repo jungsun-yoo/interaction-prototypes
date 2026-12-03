@@ -1,0 +1,53 @@
+@charset "UTF-8";
+/* ════════════════════════════════════════════════════
+   layout.css — Event A·B 공통 화면 틀
+   - 폰(.phone, 공유 틀 common.css) 안: 상태바(45) · 앱바(52) · 스크롤 영역 · 하단 플로팅
+   - 폰 크기는 PC 프레임 375 등 / 실제 폰은 기기 너비 → 모두 폰 기준 position: absolute
+   - 화면별 디자인은 type-a.css · type-b.css, 결과 화면은 result.css
+   ════════════════════════════════════════════════════ */
+
+body { -webkit-font-smoothing: antialiased; }
+
+.EventPhone {
+  background: #000;
+  color-scheme: dark;
+}
+
+/* ── 앱바: 상태바 영역까지 검정으로 덮고(상태바는 투명하게 위에 겹침) 아이콘은 그 아래 52 ── */
+.AppBar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 29; /* 하단 플로팅(20) 위 · 상태바(30) 아래 */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: calc(52px + var(--status-bar-h));
+  padding-top: var(--status-bar-h);
+  background: #000;
+}
+.AppBar img { display: block; height: 52px; }
+.AppBar .appbarL { width: 52px; }
+.AppBar .appbarR { width: 132px; }
+
+/* ── 하단 플로팅: 폰 아래 끝 · 가로 가운데
+   translate(-50%, …) 는 result.js 등장 모션이 같은 값으로 이어 받음 (result.css 의 숨김 · 보임 위치) ── */
+.ButtonFloating {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 20;
+  width: 100%;
+  pointer-events: none;
+}
+/* 아래 안전영역: 실제 폰은 env(), PC 폰 프레임은 34 (common.css --safe-area-bottom) */
+.ButtonFloating .buttonPanel {
+  padding-bottom: var(--safe-area-bottom);
+}
+
+/* ── 페이지 로딩이 끝나 화면이 보일 때(proto-play)까지 CSS 등장 모션을 멈춰 둠 (B타입 카드 펼침) ── */
+html:not(.proto-play) .cards_container.is-fan-preview,
+html:not(.proto-play) .cards_container.is-fan-preview .card {
+  animation-play-state: paused;
+}
