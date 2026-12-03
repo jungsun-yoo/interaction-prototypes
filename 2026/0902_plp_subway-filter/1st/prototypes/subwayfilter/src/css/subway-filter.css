@@ -1,0 +1,511 @@
+/* ════════════════════════════════════════════════════
+   subway-filter.css — 서브웨이 필터 핵심 (개발 전달 대상)
+   두 타입(subwayfilter · subwayfilter-facet 폴더)이 같은 파일을 씀 — 고치면 두 폴더 모두 같이
+   상태 클래스: .SubwayFilter.is-active · is-list · has-selection (+ .type-2line = 패싯 없음)
+               .ic-subwayFilter.is-entrance · is-loop
+   더보기(패싯 있음만)의 is-expanded · is-collapsing · 딤은 subway-filter-more.css
+   가이드: ../../interaction-guide.md
+   ════════════════════════════════════════════════════ */
+
+/* =================================================================================== */
+/* Token                                                                               */
+/* =================================================================================== */
+:root{
+    /* ---------- Color ---------- */
+    /* 알파를 섞어 쓰는 색은 채널값을 따로 둔다 : rgba(var(--blue-rgb), 0.1) */
+    --white-rgb: 255,255,255;
+    --gray100-rgb: 245,245,245;
+    --blue-rgb: 51,76,255;          /* #334CFF */
+    --blue-line-rgb: 74,96,255;     /* #4A60FF - 2depth 보더 전용 */
+    --shadow-rgb: 27,28,41;         /* #1B1C29 - 드롭섀도우 전용 */
+
+    --white: rgb(var(--white-rgb));
+    --gray400: #cccccc;
+    --blue: rgb(var(--blue-rgb));
+
+    /* AI 텍스트 그라디언트 */
+    --text-motion-from: #3060FF;
+    --text-motion-to: #9860FF;
+
+    /* AI 글로우 팔레트 */
+    --glow-periwinkle: #99ACFF;
+    --glow-pink: #E476FF;
+    --glow-sky: #659EFF;
+    --glow-lavender: #E3BCFF;
+    --glow-purple: #AF69FF;
+    --glow-cyan: #47E6ED;
+
+    /* ---------- Motion ----------
+       이징 토큰(--mds-motion-*)은 공통 src/common/mds-motion.css */
+
+    --dur-fast: 0.2s;   /* 더보기 버튼 페이드 (subway-filter-more.css) */
+    --dur-base: 0.3s;   /* 높이 / 배경 / 라운드 전환 */
+    --dur-slow: 0.6s;   /* 2depth 등장 */
+}
+
+/* 두 레이어의 background-position 을 독립적으로 애니메이션하기 위한 변수 등록 */
+@property --shimmer-x {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: -100%;
+}
+@property --move-x {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+}
+@property --glow-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+/* =================================================================================== */
+/* 서브웨이 필터 - 컨테이너                                                             */
+/* =================================================================================== */
+.SubwayFilter{
+    /* 배경색. 글로우 마스킹 레이어까지 이 값을 따라간다 */
+    --subway-bg-rgb: var(--gray100-rgb);
+
+    position: relative;
+    z-index: 5; /* 더보기로 펼친 리스트가 아래 PLP 영역 위로 겹친다 */
+    width: 100%;
+    height: 0;
+    overflow: hidden;
+    background-color: rgb(var(--subway-bg-rgb));
+    transition: background-color var(--dur-base) var(--mds-motion-power3-easeOut);
+}
+/* 높이: 헤더 38 (위 12 + 타이틀 18 + 아래 8) + 1줄 30 = 68 — 두 타입의 '1줄' 높이는 모두 68
+   열 때 바로 0 → 68. 패싯 있음(1줄)은 1depth 가 나올 때(로딩 예시 1.3초 뒤) 높이 변화 없이 등장
+   (패싯 없음 2줄은 최종 104 가 높아 처음 빈 공간을 줄이려고 68 을 거쳐 감 → 아래 type-2line)
+   닫힘(is-active 제거)에는 height 전환이 없어 즉시 0 (운영과 같음) */
+.SubwayFilter.is-active{
+    height: 68px; /* title-wrapper 38 + list 30 */
+    transition: height var(--dur-base) var(--mds-motion-power3-easeOut),
+        background-color var(--dur-base) var(--mds-motion-power3-easeOut);
+}
+
+.SubwayFilter .content{
+    position: relative;
+    z-index: 2;
+    width: 100%;
+}
+
+/* =================================================================================== */
+/* 서브웨이 필터 - 타이틀 영역                                                          */
+/* =================================================================================== */
+.SubwayFilter .title-wrapper{
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 16px 8px 16px; /* 두 타입 같음 */
+}
+
+.SubwayFilter .title-wrapper .title{
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+/* ---------- AI 아이콘 모션 ---------- */
+.ic-subwayFilter{
+    width: 18px;
+    height: 18px;
+}
+.ic-subwayFilter img{
+    width: 100%;
+}
+
+@keyframes iconEntranceScale {
+    0%  {scale: 0;   animation-timing-function: var(--mds-motion-power3-easeInOut);}
+    25% {scale: 1.2; animation-timing-function: var(--mds-motion-power1-easeInOut)}
+    100%{scale: 1;}
+}
+@keyframes iconEntranceRotate {
+    0%  {rotate: -140deg; animation-timing-function: cubic-bezier(0.33, 0, 0.2, 0.8);}
+    33% {rotate: -20deg;  animation-timing-function: cubic-bezier(0.5, 1, 0.36, 1);}
+    100%{rotate: 0deg;}
+}
+.SubwayFilter.is-active .ic-subwayFilter.is-entrance{
+    animation: iconEntranceScale 1.3s forwards, iconEntranceRotate 1.3s forwards;
+}
+
+@keyframes iconLoopScale {
+    0%  {scale: 1;}
+    25% {scale: 0.8;}
+    75% {scale: 1.2;}
+    100%{scale: 1;}
+}
+@keyframes iconLoopRotate {
+    0%    {rotate: 0deg;   animation-timing-function: var(--mds-motion-power2-easeInOut)}
+    16.67%{rotate: 115deg;}
+    33.33%{rotate: 90deg;}
+    50%   {rotate: 0deg;}
+    66.67%{rotate: 0deg;   animation-timing-function: var(--mds-motion-power2-easeInOut);}
+    83.33%{rotate: -30deg;}
+    100%  {rotate: 0deg;}
+}
+.SubwayFilter.is-active .ic-subwayFilter.is-loop{
+    animation: iconLoopScale 3.5s var(--mds-motion-power1-easeInOut) infinite,
+        iconLoopRotate 12s var(--mds-motion-power1-easeInOut) infinite;
+}
+
+/* ---------- AI 텍스트 모션 ---------- */
+.text-motion {
+    display: block;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 600;
+    background-image:
+        linear-gradient(100deg, transparent 0%, rgba(var(--white-rgb),0.8) 50%, transparent 100%),
+        linear-gradient(90deg, var(--text-motion-from) 0%, var(--text-motion-to) 50%, var(--text-motion-from) 100%);
+    background-size: 50% 100%, 200% 100%;
+    background-position: var(--shimmer-x) 0, var(--move-x) 0;
+    background-repeat: no-repeat, repeat;
+    /* 텍스트 마스크 */
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-font-smoothing: antialiased;
+    backface-visibility: hidden;
+}
+
+@keyframes gradientMove {
+    0%   { --move-x: 200%; }
+    100% { --move-x: 0%; }
+}
+@keyframes textShimmer {
+    0%  { --shimmer-x: -100%; }
+    2%  { --shimmer-x: -100%; animation-timing-function: var(--mds-motion-power3-easeInOut); }
+    22% { --shimmer-x: 200%; }
+    100%{ --shimmer-x: 200%; }
+}
+.SubwayFilter.is-active .text-motion {
+    animation: gradientMove 4s linear infinite, textShimmer 7s ease-in-out infinite;
+}
+
+/* =================================================================================== */
+/* 서브웨이 필터 - 글로우                                                               */
+/* =================================================================================== */
+.glow{
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+/* ---------- 고정 배경 (사다리꼴 SVG) ---------- */
+.glow-bg-img{
+    display: block;
+    position: relative;
+    z-index: 3;
+    width: 360px;
+    height: 48px;
+    opacity: 0;
+}
+@keyframes fadeIn {
+    0%   { opacity: 0;}
+    100% { opacity: 1;}
+}
+.SubwayFilter.is-active .glow-bg-img {
+    animation: fadeIn 2s ease 1s forwards;
+}
+
+/* ---------- 상단 그라디언트 루핑 ---------- */
+.glow .glow-top{
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: .5;
+    background: conic-gradient(
+        from var(--glow-angle) at 50% 50%,
+        var(--glow-periwinkle) 0deg,
+        var(--glow-pink) 90deg,
+        var(--glow-sky) 180deg,
+        var(--glow-lavender) 270deg,
+        var(--glow-periwinkle) 360deg
+    );
+}
+.glow .glow-top::after{
+    content: '';
+    position: absolute;
+    z-index: 10;
+    top: 0px;
+    left: 50%;
+    width: 150%;
+    height: 150%;
+    transform: translateX(-50%);
+    background-color: rgb(var(--subway-bg-rgb));
+    filter: blur(12px);
+}
+
+@keyframes glow-rotate {
+    0%   { --glow-angle: 0deg; }
+    100% { --glow-angle: 360deg; }
+}
+.SubwayFilter.is-active .glow .glow-top{
+    animation: glow-rotate 3s linear infinite;
+}
+
+/* ---------- 등장 시 1회 번쩍이는 효과 ---------- */
+.glow .glow-effect{
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    opacity: 0;
+}
+.glow .glow-effect::after{
+    content: '';
+    position: absolute;
+    z-index: 10;
+    top: 20px;
+    left: 50%;
+    width: 120%;
+    height: 150%;
+    transform: translateX(-50%);
+    border-radius: 25%;
+    background-color: rgb(var(--subway-bg-rgb));
+    filter: blur(16px);
+}
+.glow .glow-effect .effect {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: 2560px;
+    height: 2560px;
+    translate: -50% -50%;
+    transform: rotate(180deg);
+    border-radius: 50%;
+    opacity: .5;
+    filter: blur(20px);
+    background:
+        conic-gradient(
+            rgb(var(--subway-bg-rgb)) 0deg,
+            var(--glow-purple) 30deg,
+            var(--glow-sky) 60deg,
+            var(--glow-cyan) 90deg,
+            rgb(var(--subway-bg-rgb)) 100deg,
+            rgba(var(--subway-bg-rgb),0) 360deg
+        );
+}
+
+@keyframes fadeOut {
+    0%   { opacity: 1;}
+    100% { opacity: 0;}
+}
+@keyframes glowEffectSpin {
+    0%   { transform: rotate(180deg); }
+    100% { transform: rotate(360deg); }
+}
+.SubwayFilter.is-active .glow .glow-effect {
+    animation: fadeOut 6s cubic-bezier(0.0, 0, 0.2, 1) forwards;
+}
+.SubwayFilter.is-active .glow .glow-effect .effect {
+    animation: glowEffectSpin 4s cubic-bezier(0.0, 0, 0.2, 1) forwards;
+}
+
+/* =================================================================================== */
+/* 서브웨이 필터 - 리스트                                                               */
+/* =================================================================================== */
+.SubwayFilter .list{
+    position: relative;
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    column-gap: 4px;
+    row-gap: 6px;
+    width: 100%;
+    height: 30px; /* 1줄 = subway-item 높이 (2줄은 아래 type-2line) */
+    padding: 0 16px;
+    background-color: rgb(var(--subway-bg-rgb));
+    transition: height var(--dur-base) var(--mds-motion-power3-easeOut);
+    /* 좌우 스크롤 영역 */
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* 등장 모션 시작값 */
+    opacity: 0;
+    transform: translate3d(0,-40px,0);
+}
+.SubwayFilter .list::-webkit-scrollbar{
+    display: none;
+}
+
+/* ---------- 리스트 등장 ---------- */
+/* clip-path: 보이는 범위를 리스트 최종 자리(타이틀 아랫선부터)로 고정 → 타이틀 밑에서 나오는 것처럼 보임.
+   위쪽 잘림(40 → 0)이 이동(-40 → 0)과 같은 이징으로 움직여 잘리는 선이 타이틀 아랫선에 붙어 있음.
+   타이틀에 배경을 깔지 않으므로 뒤의 글로우는 그대로 보인다.
+   좌우 · 아래 음수 값: 끝난 뒤에도 남는 값(forwards)이 더보기 펼침 · 그림자를 자르지 않게 */
+@keyframes listShow{
+    0%  { transform: translate3d(0,-40px,0); opacity: 0; clip-path: inset(40px -100px -400px -100px);}
+    100%{ transform: translate3d(0,0,0); opacity: 1; clip-path: inset(0 -100px -400px -100px);}
+}
+.SubwayFilter.is-active.is-list .list{
+    /* 위 40px → 제자리 + 0 → 1, 300ms · power3.easeOut (두 타입 같음 · 운영 PC 와 같은 값, 운영 모바일은 5px · 500ms) */
+    animation: listShow var(--dur-base) var(--mds-motion-power3-easeOut) forwards;
+}
+
+/* =================================================================================== */
+/* subway_item                                                                         */
+/* =================================================================================== */
+.SubwayFilter .list .subway-item{
+    position: relative;
+    z-index: 1;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 30px;
+    padding-left: 3px;
+    padding-right: 10px;
+    border: 1px solid rgba(var(--blue-rgb),0.1);
+    border-radius: 99px;
+    background-color: rgba(var(--blue-rgb),0.1);
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 18px;
+    font-weight: 400;
+    color: rgba(var(--blue-rgb),0.9);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.SubwayFilter .list .subway-item .thumb{
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 12px;
+    background-color: var(--gray400);
+}
+.SubwayFilter .list .subway-item .text-wrap{
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 1px;
+}
+.SubwayFilter .list .subway-item .ic-delete{
+    display: none;
+    width: 12px;
+    height: 12px;
+}
+
+/* ---------- 1depth active ---------- */
+.SubwayFilter .list .subway-item.is-selected{
+    padding-right: 8px;
+    border-color: transparent;
+    background-color: var(--blue);
+    font-weight: 600;
+    color: var(--white);
+}
+.SubwayFilter .list .subway-item.is-selected .ic-delete{
+    display: block;
+}
+
+/* ---------- 2depth : 기본형은 1depth 와 같고 active 모습만 다르다 ---------- */
+.SubwayFilter .list .subway-item.is-2depth{
+    border-color: rgba(var(--blue-line-rgb),0.1);
+    background-color: rgba(var(--blue-rgb),0.08);
+    color: rgba(var(--blue-rgb),0.65);
+}
+.SubwayFilter .list .subway-item.is-2depth.is-selected{
+    padding-right: 10px; /* 삭제 아이콘이 없으므로 기본 패딩 유지 */
+    border-color: rgba(var(--blue-line-rgb),0.7);
+    background-color: rgba(var(--blue-rgb),0.1);
+    color: rgba(var(--blue-rgb),1);
+    font-weight: 600;
+}
+/* 2depth 는 선택돼도 삭제 아이콘이 없다 */
+.SubwayFilter .list .subway-item.is-2depth .ic-delete{
+    display: none;
+}
+
+/* =================================================================================== */
+/* 1depth 선택 시 : [선택된 1depth] 8 | 디바이더 | 8 [2depth 스크롤 영역]               */
+/* =================================================================================== */
+/* 선택된 1depth 만 남긴다 (직계 자식만 - 2depth 는 영향받지 않도록) */
+.SubwayFilter.has-selection .list > .subway-item:not(.is-selected){
+    display: none;
+}
+/* 간격을 디바이더 margin 과 depth2-list padding 으로 직접 잡기 위해 gap 을 끈다 */
+.SubwayFilter.has-selection .list{
+    column-gap: 0;
+    overflow-x: hidden; /* 앞쪽(1depth + 디바이더)은 고정, 스크롤은 2depth 영역만 */
+    padding-right: 0;   /* 우측 16 여백은 2depth 스크롤 영역 안쪽으로 옮긴다 */
+}
+
+.SubwayFilter .list .divider{
+    flex: 0 0 auto;
+    align-self: center;
+    width: 1px;
+    height: 18px;
+    margin-left: 8px; /* 우측 8 은 depth2-list 의 padding 으로 처리 */
+    background-color: var(--gray400);
+}
+
+/* 2depth 좌우 스크롤 영역.
+   여백을 스크롤 영역 안쪽에 둬야 아이템이 여백 구간에서 잘리지 않고 지나간다 */
+.SubwayFilter .list .depth2-list{
+    flex: 1 1 auto;
+    min-width: 0; /* 내용이 넘쳐도 줄어들 수 있게 */
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    column-gap: 4px;
+    padding-left: 8px;
+    padding-right: 16px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    /* 1depth 선택 시마다 새로 그려지므로 삽입되는 순간 재생된다 */
+    animation: depth2Show var(--dur-slow) var(--mds-motion-power3-easeInOut) forwards;
+}
+.SubwayFilter .list .depth2-list::-webkit-scrollbar{
+    display: none;
+}
+
+@keyframes depth2Show{
+    0%  { transform: translate3d(60px,0,0); opacity: 0;}
+    100%{ transform: translate3d(0,0,0); opacity: 1;}
+}
+
+/* =================================================================================== */
+/* 패싯 없음 (subwayfilter 폴더, .type-2line) : 1depth 2줄 · 더보기 없음                 */
+/* =================================================================================== */
+/* 높이 (Figma 35272:520538): 헤더 38 + 리스트 66(30 + 6 + 30) = 104
+   열림 0 → 68(위 공통 .is-active, 헤더 + 1줄 자리) → 리스트 등장 때 104 · 1depth 선택 시 68 */
+.SubwayFilter.type-2line.is-active.is-list{
+    height: 104px;
+}
+.SubwayFilter.type-2line.is-active.is-list.has-selection{
+    height: 68px;
+}
+
+/* 두 줄이 함께 좌우로 스크롤된다 */
+.SubwayFilter.type-2line .list{
+    flex-direction: column;
+    height: 66px;
+}
+.SubwayFilter.type-2line .list .row{
+    display: flex;
+    flex: 0 0 auto;
+    column-gap: 4px;
+    width: max-content;
+}
+
+/* 1depth 선택 시: 줄을 풀어 기존 1줄 선택 레이아웃(선택 1depth | 디바이더 | 2depth)을 그대로 쓴다 */
+.SubwayFilter.type-2line.has-selection .list{
+    flex-direction: row;
+    height: 30px;
+}
+.SubwayFilter.type-2line.has-selection .list .row{
+    display: contents;
+}
+.SubwayFilter.type-2line.has-selection .list .row > .subway-item:not(.is-selected){
+    display: none;
+}

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko" data-phone="375" data-index-path="../../index.html"> <!-- 폰 크기 프리셋: 320 · 360 · 375(기본) · 393 · 402 · 440 (common.css, 인덱스 '화면 크기'로 바꿈) -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#F5F5F5"> <!-- 사파리 상단·전체 화면 상태바 색: 화면 배경(gray100)과 같게 -->
+  <title>서브웨이 필터 · 1줄 + 더보기 (모바일 패싯 있음)</title>
+  <!-- 홈 화면 아이콘으로 열면 사파리 없이 전체 화면 (링크로 열면 기존처럼 사파리)
+       상태바 default: 흰 바탕·검정 글자, 콘텐츠는 상태바 아래부터 -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="서브웨이 필터"> <!-- 홈 화면에 추가 기본 이름: common.js가 인덱스 CONFIG.title로 바꿈 -->
+  <!-- 파비콘: 무신사 (CDN) -->
+  <link rel="icon" type="image/svg+xml" href="https://image.msscdn.net/static/assets/bi/favicon/favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://image.msscdn.net/static/assets/bi/favicon/favicon-32x32.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="https://image.msscdn.net/static/assets/bi/favicon/favicon-180x180.png">
+  <link rel="stylesheet" href="https://static.msscdn.net/skin/musinsa/css/dsFont-1.5.css"> <!-- 폰트: Pretendard (무신사 CDN) -->
+  <link rel="stylesheet" href="./src/common/mds-motion.css?v=20261202-16">
+  <link rel="stylesheet" href="./src/common/common.css?v=20261202-16">
+  <link rel="stylesheet" href="./src/css/layout.css?v=20261202-16">
+  <link rel="stylesheet" href="./src/css/subway-filter.css?v=20261202-16">
+  <link rel="stylesheet" href="./src/css/subway-filter-more.css?v=20261202-16"> <!-- 더보기 (패싯 있음만) -->
+  <link rel="stylesheet" href="./src/common/autoplay.css?v=20261202-16"> <!-- FLOW 자동 재생 터치 표시 -->
+</head>
+<body>
+
+  <div class="phone">
+
+    <!-- status-bar: PC 폰 프레임에서만 보임 -->
+    <div class="status-bar is-dark" aria-hidden="true">
+      <!-- Figma: 1_디자인 싱크 > StatusBar / iPhone 14 (node 30120-64398). 색만 currentColor로 바꿈 -->
+      <span class="status-bar-time">9:41</span>
+      <svg class="status-bar-icons" width="51.4012" height="13" viewBox="26 0 51.4012 13" fill="none">
+        <!-- wifi -->
+        <path d="M32.1152 10.085C33.535 8.85937 35.6144 8.8595 37.0342 10.085C37.1056 10.1509 37.1474 10.2445 37.1494 10.3428C37.1514 10.441 37.1136 10.5357 37.0449 10.6045L34.8213 12.8945C34.7562 12.9617 34.6678 12.9999 34.5752 13C34.4825 13 34.3933 12.9618 34.3281 12.8945L32.1045 10.6045C32.0359 10.5356 31.998 10.441 32 10.3428C32.002 10.2445 32.0437 10.1508 32.1152 10.085ZM29.1094 7.26172C32.1685 4.35713 36.9058 4.35713 39.9648 7.26172C40.0339 7.32982 40.0732 7.42351 40.0742 7.52148C40.0751 7.61935 40.0373 7.71377 39.9697 7.7832L38.6846 9.1084C38.5521 9.24367 38.338 9.24698 38.2021 9.11523C37.1977 8.1868 35.8912 7.67185 34.5361 7.67188C33.1818 7.67245 31.876 8.18733 30.8721 9.11523C30.7362 9.24697 30.5221 9.24374 30.3896 9.1084L29.1045 7.7832C29.0367 7.71385 28.9992 7.61941 29 7.52148C29.0009 7.42352 29.0404 7.32981 29.1094 7.26172ZM26.1074 4.44238C30.7993 -0.147226 38.2007 -0.147163 42.8926 4.44238C42.9605 4.51057 42.9994 4.60393 43 4.70117C43.0005 4.79826 42.9625 4.89204 42.8955 4.96094L41.6094 6.28613C41.4768 6.42211 41.2616 6.42382 41.127 6.29004C39.3393 4.55527 36.9666 3.588 34.5 3.58789C32.0334 3.58801 29.6608 4.55527 27.873 6.29004C27.7385 6.42393 27.523 6.42228 27.3906 6.28613L26.1035 4.96094C26.0365 4.89201 25.9995 4.79823 26 4.70117C26.0006 4.60393 26.0395 4.51052 26.1074 4.44238Z" fill="currentColor"/>
+        <!-- battery -->
+        <mask id="statusBarBatteryMask" fill="white">
+          <path d="M50 4C50 1.79086 51.7909 0 54 0H71C73.2091 0 75 1.79086 75 4V9C75 11.2091 73.2091 13 71 13H54C51.7909 13 50 11.2091 50 9V4Z" fill-rule="evenodd" clip-rule="evenodd"/>
+        </mask>
+        <path opacity="0.35" d="M54 13H71C73.2091 13 75 11.2091 75 9V4C75 1.79086 73.2091 0 71 0H54C51.7909 0 50 1.79086 50 4V9C50 11.2091 51.7909 13 54 13Z" stroke-width="2.11017" stroke="currentColor" mask="url(#statusBarBatteryMask)"/>
+        <path opacity="0.4" d="M76 5V9.22034C76.8491 8.86291 77.4012 8.0314 77.4012 7.11017C77.4012 6.18894 76.8491 5.35744 76 5" fill="currentColor"/>
+        <path d="M52 4C52 2.89543 52.8954 2 54 2H71C72.1046 2 73 2.89543 73 4V9C73 10.1046 72.1046 11 71 11H54C52.8954 11 52 10.1046 52 9V4Z" fill="currentColor"/>
+      </svg>
+    </div>
+
+    <!-- content -->
+    <div class="scroll-area">
+
+      <!-- ── PLP 배경 (이미지) ── -->
+      <!-- 앱바: 좌(뒤로 · 카테고리) / 우(검색 · 장바구니) 이미지를 양 끝에 (화면 너비에 따라 사이만 벌어짐) -->
+      <section class="AppBar">
+        <img class="proto-img" style="--w: 100; --h: 52" src="./src/img/AppBar_left.png" width="100" height="52" alt="">
+        <img class="proto-img" style="--w: 85; --h: 52" src="./src/img/AppBar_right.png" width="85" height="52" alt="">
+      </section>
+
+      <!-- 카테고리 탭: 2단 탭의 '캡/야구모자'를 누르면 서브웨이 필터가 열리고, '전체'를 누르면 닫힘 -->
+      <section class="TabContent">
+        <!-- 1depth 탭 (Figma 40905:165865, 600 너비 그대로 · 화면 너비만큼 보임) -->
+        <div class="tab-row tab-row-1"><img class="proto-img" style="--w: 600; --h: 44" src="./src/img/TabText_1depth.png" width="600" height="44" alt=""></div>
+        <!-- 2depth 탭: '전체' / '캡/야구모자' 선택 상태 두 장 -->
+        <div class="tab-row tab-row-2">
+          <img class="tab-img is-all proto-img" style="--w: 375; --h: 40" src="./src/img/Tab2depth_all.png" width="375" height="40" alt="">
+          <img class="tab-img is-cap proto-img" style="--w: 375; --h: 40" src="./src/img/Tab2depth_cap.png" width="375" height="40" alt="">
+        </div>
+        <button type="button" class="tab-btn tab-all" aria-label="전체"></button>
+        <button type="button" class="tab-btn tab-cap" aria-label="캡/야구모자"></button>
+      </section>
+
+      <!-- ════════ 서브웨이 필터 (패싯 있음: 1depth 1줄 + 더보기) ════════ -->
+      <section class="SubwayFilter">
+        <!-- AI 글로우 -->
+        <div class="glow">
+          <!-- 그라디언트 루핑 모션 -->
+          <div class="glow-top"></div>
+          <!-- 펼쳐질 때 등장하는 글로우 이펙트 -->
+          <div class="glow-effect"><div class="effect"></div></div>
+          <!-- 고정 배경: 사다리꼴 SVG + 선형 그라디언트 + blur 25 -->
+          <svg class="glow-bg-img" width="360" height="48" viewBox="0 0 360 48" fill="none"
+               preserveAspectRatio="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+            <g clip-path="url(#subwayGlowClip)">
+              <path d="M-74 -14H341L323.214 3.51948L136.464 24L-36.65 6.72727L-74 -14Z"
+                    fill="url(#subwayGlowGradient)" filter="url(#subwayGlowBlur)"/>
+            </g>
+            <defs>
+              <filter id="subwayGlowBlur" x="-99" y="-39" width="465" height="88"
+                      filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                <feGaussianBlur stdDeviation="12.5"/>
+              </filter>
+              <linearGradient id="subwayGlowGradient" x1="300.686" y1="-5.76667" x2="-11.1571" y2="-5.76668"
+                              gradientUnits="userSpaceOnUse">
+                <stop stop-color="#C2DAFF" stop-opacity="0.57"/>
+                <stop offset="0.692308" stop-color="#CCC2FF" stop-opacity="0.5"/>
+                <stop offset="0.908654" stop-color="#C2DAFF"/>
+              </linearGradient>
+              <clipPath id="subwayGlowClip">
+                <rect width="360" height="48" fill="white"/>
+              </clipPath>
+            </defs>
+          </svg>
+        </div>
+
+        <div class="content">
+          <div class="title-wrapper">
+            <div class="title">
+              <div class="ic-subwayFilter"><img src="./src/img/ic_subway.webp" width="18" height="18" alt=""></div>
+              <div class="text-wrap">
+                <div class="text-motion">인기 키워드를 분석했어요</div>
+              </div>
+            </div>
+            <button type="button" class="sorting" aria-expanded="false">
+              <span class="text">더보기</span>
+              <img src="./src/img/ic_arrow_down.svg" width="12" height="12" alt="" class="ic-arrow">
+            </button>
+          </div>
+
+          <!-- subway-item 은 subway-filter.js 의 DEPTH1_ITEMS 배열로 렌더링 -->
+          <div class="list"></div>
+        </div>
+      </section>
+
+      <!-- ── PLP 배경: 패싯(코드) · 퀵필터(이미지) · 상품 리스트(더미 이미지) ── -->
+      <section class="EtcBottom">
+        <!-- 패싯: 운영 모양 (layout.css '패싯') -->
+        <div class="facet" aria-hidden="true">
+          <div class="facet-row">
+            <span class="facet-title">브랜드</span>
+            <div class="facet-items"><span>엠엘비</span><span>두마로</span><span>이미스</span><span>나이키</span><span>웍</span><span>뉴에라</span><span>휴먼메이드</span><span>캉골</span></div>
+          </div>
+          <div class="facet-row">
+            <span class="facet-title">컬러</span>
+            <div class="facet-items">
+              <span><i style="--dot: #000000"></i>블랙</span><span><i style="--dot: #0c0c69"></i>네이비</span><span><i style="--dot: #53565a"></i>다크그레이</span><span><i style="--dot: #c6ad81"></i>베이지</span><span><i class="is-white" style="--dot: #ffffff"></i>화이트</span>
+            </div>
+          </div>
+          <div class="facet-row">
+            <span class="facet-title">주요소재</span>
+            <div class="facet-items"><span>면</span><span>나일론</span><span>폴리에스테르</span><span>데님</span><span>울</span><span>메시</span><span>코듀로이</span></div>
+          </div>
+        </div>
+        <!-- 퀵필터 (Figma 40905:165731, 600 너비 그대로 · 화면 너비만큼 보임) -->
+        <div class="quick-filter"><img class="proto-img" style="--w: 600; --h: 90" src="./src/img/QuickFilter.png" width="600" height="90" alt=""></div>
+        <!-- 세그먼트 · 정렬 줄 (코드, 프로토타입 확인용) -->
+        <div class="segment is-gap" aria-hidden="true">
+          <div class="segment-box">
+            <span class="segment-item is-selected">상품<small>24,215</small></span>
+            <span class="segment-line is-hidden"></span>
+            <span class="segment-item">브랜드<small>2,981</small></span>
+            <span class="segment-line"></span>
+            <span class="segment-item">스냅<small>19,524</small></span>
+          </div>
+        </div>
+        <div class="sort-row" aria-hidden="true">
+          <span>24,215개</span>
+          <span class="sort-row-right">
+            <span class="sort-row-order">무신사 추천순<svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.4 4.8L6 8.4l3.6-3.6" stroke="currentColor"/></svg></span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2.8" y="2.8" width="4" height="4" rx=".3" stroke="currentColor"/><rect x="9.2" y="2.8" width="4" height="4" rx=".3" stroke="currentColor"/><rect x="2.8" y="9.2" width="4" height="4" rx=".3" stroke="currentColor"/><rect x="9.2" y="9.2" width="4" height="4" rx=".3" stroke="currentColor"/></svg>
+          </span>
+        </div>
+
+        <!-- 상품 리스트: 더미라 화면 너비에 맞춰 키움 -->
+        <img class="plp-list proto-img" style="--w: 375; --h: 267" src="./src/img/EtcBottom_facet_list.png" width="375" height="267" alt="">
+        <!-- 더보기 딤: 펼친 리스트 아래 화면을 덮고, 누르면 닫힘 (subway-filter-more.css · js) -->
+        <div class="subway-dim"></div>
+      </section>
+
+    </div>
+
+  </div>
+
+  <!-- 라이브러리: 필요할 때만 CDN으로 붙임
+       lottie  https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.13.0/lottie_svg.min.js
+       swiper  https://cdn.jsdelivr.net/npm/swiper@11.1.14/swiper-bundle.min.js (+ swiper-bundle.min.css) -->
+  <script src="./src/common/common.js?v=20261202-16"></script>
+  <script src="./src/js/subway-filter.js?v=20261202-16"></script>
+  <script src="./src/js/subway-filter-more.js?v=20261202-16"></script> <!-- 더보기 (패싯 있음만) -->
+  <script src="./src/js/subwayfilter_proto.js?v=20261202-16"></script> <!-- 프로토타입 확인용 연결 (인덱스 카드) -->
+  <script src="https://cdn.jsdelivr.net/npm/motion@14.1.0/dist/motion.js"></script> <!-- 자동 재생 전용 -->
+  <script src="./src/common/autoplay.js?v=20261202-16"></script> <!-- FLOW 자동 재생 엔진 (공통) -->
+  <script src="./src/js/subwayfilter_facet_autoplay.js?v=20261202-16"></script> <!-- 자동 재생 시나리오 -->
+</body>
+</html>
