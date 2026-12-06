@@ -235,6 +235,16 @@
       "desc": "결제 · 구매확정 금액 카운트업과 단계 게이지 · 체크 · 티켓 모션"
     },
     {
+      "id": "0923_apptech_musinsa-lucky-ticket",
+      "title": "[앱테크] 무신사 행운권",
+      "date": "2026-09-23",
+      "team": "Engagement",
+      "path": "2026/0923_apptech_musinsa-lucky-ticket/1st/",
+      "round": "1st",
+      "open": "intro",
+      "thumb": "thumb.webp"
+    },
+    {
       "id": "0902_plp_subway-filter",
       "title": "[PLP] 서브웨이 필터",
       "date": "2026-09-02",
