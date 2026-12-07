@@ -254,15 +254,15 @@
       "title": "[PLP] 서브웨이 필터",
       "date": "2026-09-02",
       "team": "Discovery",
-      "path": "2026/0902_plp_subway-filter/1st/",
-      "round": "1st",
+      "path": "2026/0902_plp_subway-filter/2nd/",
+      "round": "2nd",
       "open": "no-facet",
       "tags": [
         "서브웨이필터",
         "ai"
       ],
-      "thumb": "thumb.webp",
-      "desc": "인기 키워드 1depth 등장 · 2depth 선택 · 더보기 펼침/접힘"
+      "desc": "인기 키워드 1depth 등장 · 2depth 선택 · 더보기 펼침/접힘",
+      "thumb": "thumb.webp"
     }
   ]
 }
