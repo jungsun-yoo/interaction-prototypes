@@ -1,0 +1,264 @@
+/* ════════════════════════════════════════════════════
+   layout.css — PLP 배경 (프로토타입 확인용)
+   앱바 · 카테고리 탭 · 퀵필터 · 상품 리스트는 이미지. 서브웨이 필터는 subway-filter.css
+   ════════════════════════════════════════════════════ */
+
+.scroll-area img {display: block;}
+
+/* 모바일에서 탭할 때 생기는 회색 하이라이트 제거 (가이드 F-3) */
+.scroll-area * {-webkit-tap-highlight-color: transparent;}
+
+/* ── 앱바: 좌 · 우 이미지를 양 끝에 (배경 gray100 = 이미지 바탕색) ── */
+.AppBar {
+  display: flex;
+  justify-content: space-between;
+  height: 52px;
+  background: var(--mds-color-gray100);
+}
+
+/* ── 카테고리 탭: 1depth 줄(600 이미지) + 2depth 줄 '전체'(닫힘) / '캡/야구모자'(열림)
+   이미지는 원래 크기 그대로, 화면 너비만큼만 보임 (넓으면 바탕색이 이어짐) ── */
+.TabContent {
+  position: relative;
+  width: 100%;
+  height: 84px;
+}
+.TabContent .tab-row {
+  position: relative;
+  overflow: hidden;
+  background: var(--mds-color-gray100);
+}
+.TabContent .tab-row-1 {height: 44px;}
+.TabContent .tab-row-2 {
+  height: 40px;
+  background: #ebebeb;                 /* 2depth 줄 바탕 (이미지와 같은 색) */
+  box-shadow: inset 0 -1px 0 #e0e0e0;  /* 아래 구분선 */
+}
+.TabContent .tab-row .proto-img {max-width: none;} /* 줄이지 않고 잘라서 보임 */
+.TabContent .tab-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.TabContent .tab-img.is-cap {visibility: hidden;}
+.TabContent.is-cap .tab-img.is-cap {visibility: visible;}
+.TabContent.is-cap .tab-img.is-all {visibility: hidden;}
+
+/* 이미지 위 투명 터치 영역 (2단 탭 글자 자리) */
+.TabContent .tab-btn {
+  position: absolute;
+  top: 44px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.TabContent .tab-all {left: 0; width: 50px;}
+.TabContent .tab-cap {left: 50px; width: 70px;}
+
+/* ── 아래 PLP 영역: 패싯 · 선택 필터 줄(코드)과 퀵필터(600 이미지)는 원래 크기,
+   상품 리스트(더미 이미지)만 화면 너비에 맞춰 키움 ── */
+.EtcBottom {
+  position: relative;
+  width: 100%;
+}
+.EtcBottom .quick-filter {
+  overflow: hidden;
+  background: var(--mds-color-gray100);
+}
+.EtcBottom .quick-filter .proto-img {max-width: none;} /* 줄이지 않고 잘라서 보임 */
+.EtcBottom .plp-list {width: 100%;}
+
+/* ── 패싯 (패싯 있는 경우만): 운영 모양 (2026-12 실측, musinsa.com 버킷/사파리햇)
+   줄 40 × 3. 줄 배경 #EBEBEB · 아래 구분선 1px #E0E0E0
+   위 여백 12 는 서브웨이 필터가 열렸을 때만 (운영: 필터 없는 '모자 전체'는 2depth 탭 바로 아래 붙음)
+   → 필터 높이와 같이 0.3s power3.easeOut 으로 생기고, 닫힐 땐 즉시 0
+   제목 13/18 600 검정, 좌 16 우 7 · 항목 13/18 400 #666, 좌우 여백 6 · 컬러 원 12 + 2 ── */
+.EtcBottom .facet {
+  padding-top: 0;
+  background: var(--mds-color-gray100);
+  font-size: 13px;
+  line-height: 18px;
+}
+.SubwayFilter.is-active + .EtcBottom .facet {
+  padding-top: 12px;
+  transition: padding-top var(--dur-base) var(--mds-motion-power3-easeOut);
+}
+.EtcBottom .facet-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  background: #ebebeb;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.EtcBottom .facet-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  border-bottom: 1px solid #e0e0e0;
+}
+.EtcBottom .facet-title {
+  flex: 0 0 auto;
+  padding: 0 7px 0 16px;
+  font-weight: 600;
+  color: #000;
+}
+.EtcBottom .facet-items {
+  display: flex;
+  padding-right: 9px;
+  color: #666;
+}
+.EtcBottom .facet-items > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 6px;
+}
+.EtcBottom .facet-items i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.EtcBottom .facet-items i.is-white {box-shadow: inset 0 0 0 1px #e0e0e0;}
+
+/* ── 선택 필터 줄 (패싯 없음만, Figma FilterChip 35565:565438)
+   높이 32 = 위 2 + 칩 18 + 아래 12, 좌 16. 칩 사이 12 · 글자와 × 사이 2
+   키워드 칩 13/18 500 #334CFF · 일반 칩 13/18 400 #666 (× #8A8A8A) · × 12 아이콘 (6×6 선 1px)
+   '초기화' 13/18 400 #666 밑줄, 오른쪽 끝 고정 + 왼쪽 16 흰 그라디언트(gray100 → 투명) ── */
+.EtcBottom .selected-filter {
+  position: relative;
+  display: flex;
+  gap: 12px;
+  height: 32px;
+  padding: 2px 16px 0;
+  overflow: hidden;
+  background: var(--mds-color-gray100);
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.EtcBottom .selected-filter .chip-keyword {display: none;}
+.SubwayFilter.has-selection ~ .EtcBottom .selected-filter .chip-keyword {display: inline-flex;}
+
+.EtcBottom .chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #666;
+}
+.EtcBottom .chip-keyword {
+  font-weight: 500;
+  color: var(--blue);
+  cursor: pointer;
+}
+.EtcBottom .chip svg {display: block; width: 12px; height: 12px; color: #8a8a8a;}
+.EtcBottom .chip-keyword svg {color: var(--blue);}
+
+.EtcBottom .reset {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  display: flex;
+  height: 18px;
+  padding: 0 16px 0 2px;
+  background: var(--mds-color-gray100);
+  color: #666;
+  text-decoration: underline;
+}
+.EtcBottom .reset::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 16px;
+  height: 18px;
+  background: linear-gradient(to left, var(--mds-color-gray100), rgba(255, 255, 255, 0));
+}
+
+/* ── 세그먼트 '상품 · 브랜드 · 스냅' (Figma SegmentedControl 35565:565439)
+   높이 42 = 34 + 아래 8, 좌우 16. 바탕 #EBEBEB r4 · 안쪽 1 · 칸 사이 2
+   칸 32 r3: 선택 흰 바탕 · 이름 13/18 600 검정 · 수 11/14 400 검정
+            나머지 이름 · 수 #8A8A8A 400. 선택 안 된 두 칸 사이에만 세로선 1×20 #E0E0E0 ── */
+.EtcBottom .segment {
+  height: 42px;
+  padding: 0 16px 8px;
+  background: var(--mds-color-gray100);
+}
+.EtcBottom .segment-box {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 34px;
+  padding: 1px;
+  border-radius: 4px;
+  background: #ebebeb;
+}
+.EtcBottom .segment-item {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 32px;
+  border-radius: 3px;
+  color: #8a8a8a;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.EtcBottom .segment-item.is-selected {
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+}
+.EtcBottom .segment-item small {
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+}
+.EtcBottom .segment-line {
+  flex: 0 0 1px;
+  height: 20px;
+  background: #e0e0e0;
+}
+.EtcBottom .segment-line.is-hidden {visibility: hidden;}
+
+/* ── 정렬 줄 '24,215개 · 무신사 추천순 ∨ · 보기 아이콘' (Figma FilterSorting 35565:565440)
+   높이 32 = 위 2 + 18 + 아래 12, 좌우 16. 글자 13/18 400 #666
+   정렬 글자와 ∨(12) 사이 2 · 정렬과 보기 아이콘(16) 사이 8 ── */
+.EtcBottom .sort-row {
+  display: flex;
+  justify-content: space-between;
+  height: 32px;
+  padding: 2px 16px 0;
+  background: var(--mds-color-gray100);
+  color: #666;
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+.EtcBottom .sort-row-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 18px;
+}
+.EtcBottom .sort-row-order {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.EtcBottom .sort-row svg {display: block;}
+.EtcBottom .segment.is-gap {height: 44px; padding-top: 2px;} /* 패싯 있음: 퀵필터 아래 2 띄움 (Figma) */

@@ -1,0 +1,117 @@
+/* ════════════════════════════════════════════════════
+   subway-filter-more.css — 더보기 (패싯 있는 경우만, subwayfilter-facet 폴더)
+   subway-filter.css 다음에 불러옴. JS 는 subway-filter-more.js
+   상태 클래스: .SubwayFilter.is-expanded (펼침) · is-collapsing (접히는 동안)
+   가이드: ../../interaction-guide.md
+   ════════════════════════════════════════════════════ */
+
+/* ---------- 더보기 / 닫기 버튼 ---------- */
+.SubwayFilter .title-wrapper .sorting{
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+    line-height: 17px;
+    color: var(--blue);
+    cursor: pointer;
+    /* 리스트가 등장하는 타이밍(is-list)에 맞춰 나타난다 */
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-fast) ease;
+}
+.SubwayFilter.is-active.is-list .title-wrapper .sorting{
+    opacity: 1;
+    pointer-events: auto;
+}
+/* 1depth 선택 중에는 펼칠 대상이 없으므로 감춘다 */
+.SubwayFilter.has-selection .title-wrapper .sorting{
+    display: none;
+}
+
+.SubwayFilter .title-wrapper .sorting .ic-arrow{
+    transition: rotate var(--dur-base) var(--mds-motion-power3-easeOut);
+}
+.SubwayFilter.is-expanded .title-wrapper .sorting .ic-arrow{
+    rotate: 180deg;
+}
+
+/* ---------- 컨테이너: 펼친 리스트가 아래로 넘쳐 보이게 · 배경 흰색 ---------- */
+/* 더보기로 펼쳐질 때는 SubwayFilter 가 아니라 .list 가 늘어나므로 클리핑을 푼다.
+   is-collapsing 은 접히는 동안 줄어드는 리스트(회색 패널)가 아래로 넘쳐 보이게 하는 과도 상태 */
+.SubwayFilter.is-expanded,
+.SubwayFilter.is-collapsing{
+    overflow: visible;
+}
+.SubwayFilter.is-expanded{
+    --subway-bg-rgb: var(--white-rgb);
+}
+
+/* ---------- 리스트: 펼칠 때 5속성이 함께 바뀜 ---------- */
+.SubwayFilter .list{
+    border-radius: 0; /* 펼쳐질 때 12 로 커진다 */
+    /* box-shadow 는 none 에서 보간되지 않으므로 알파 0 으로 두고 값만 키운다 */
+    box-shadow: 0 16px 18px 0 rgba(var(--shadow-rgb),0);
+    transition: height var(--dur-base) var(--mds-motion-power3-easeOut),
+        padding-bottom var(--dur-base) var(--mds-motion-power3-easeOut),
+        border-radius var(--dur-base) var(--mds-motion-power3-easeOut),
+        background-color var(--dur-base) var(--mds-motion-power3-easeOut),
+        box-shadow var(--dur-base) var(--mds-motion-power3-easeOut);
+}
+
+/* ---------- 더보기 : 여러 줄 펼침 ---------- */
+/* 줄바꿈은 펼친 동안(is-expanded)만. 접기 시작하면 바로 1줄로 돌아가고 패널 높이만 줄어든다 (운영과 같음)
+   접히는 동안(is-collapsing)은 가로 스크롤만 막아 둔다 */
+.SubwayFilter.is-expanded .list,
+.SubwayFilter.is-collapsing .list{
+    overflow-x: hidden;
+    /* 스크롤이 없는 상태이므로 세로 스와이프(닫기 제스처)를 브라우저에 뺏기지 않게 한다 */
+    touch-action: none;
+}
+/* 리스트 바탕: 평소엔 없음(라이브와 같음). 펼친 패널이 아래 화면을 덮어야 하므로 펼침 · 접히는 중에만 칠한다 */
+.SubwayFilter.is-expanded .list,
+.SubwayFilter.is-collapsing .list{
+    background-color: rgb(var(--subway-bg-rgb));
+}
+/* 값이 있는 속성은 is-expanded 에만 두어 접을 때 높이와 같이 되돌아가게 한다 */
+.SubwayFilter.is-expanded .list{
+    flex-wrap: wrap;
+    padding-bottom: 20px;
+    border-radius: 0 0 12px 12px;
+    box-shadow: 0 16px 18px 0 rgba(var(--shadow-rgb),0.08);
+}
+
+/* =================================================================================== */
+/* 더보기 딤 (운영 버전 값)                                                              */
+/* =================================================================================== */
+/* 펼친 리스트 아래 화면을 덮는다. 누르면 닫힘 (subway-filter-more.js)
+   배경 rgba(0,0,0,0.2) · opacity 300ms power3.easeOut (펼칠 때 / 접힐 때 같음)
+   프로토타입은 필터 바로 아래 영역(.EtcBottom) 안에 두고, 리스트(.SubwayFilter z 5)보다 아래에 깐다 */
+.subway-dim{
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background-color: rgba(0,0,0,0.2);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--dur-base) var(--mds-motion-power3-easeOut);
+}
+.SubwayFilter.is-expanded ~ .EtcBottom .subway-dim{
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 모션 줄이기 설정 (prefers-reduced-motion: reduce) — 라이브와 같음
+   더보기 펼침 · 접힘 · 딤 전환 없이 즉시 (접힐 때의 is-collapsing 도 바로 뺌, subway-filter-more.js)
+   더보기 버튼 페이드 · 화살표 회전도 함께 끔 */
+@media (prefers-reduced-motion: reduce){
+    .SubwayFilter .list,
+    .subway-dim,
+    .SubwayFilter .title-wrapper .sorting,
+    .SubwayFilter .title-wrapper .sorting .ic-arrow{
+        transition: none !important;
+    }
+}
