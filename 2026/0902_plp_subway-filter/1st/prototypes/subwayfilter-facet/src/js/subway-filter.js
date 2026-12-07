@@ -14,7 +14,7 @@ const textMotion = root.querySelector('.text-motion');
 const IS_2LINE = root.classList.contains('type-2line');
 
 /* 필터가 열린 뒤 1depth 리스트가 나오기까지 — 로딩 예시 시간 (실서비스는 키워드 데이터가 준비되면 is-list)
-   AI 아이콘 등장 모션 길이와 같게 둠 */
+   AI 아이콘과는 무관 (아이콘은 등장이 끝나면 바로 반복, 아래 animationend) */
 const LIST_DELAY_MS = 1300;
 
 const TITLE = {
@@ -68,9 +68,15 @@ function open(){
     clearTimeout(listTimer);
     listTimer = setTimeout(() => {
         root.classList.add('is-list');     // 1depth 등장 · 2줄은 높이 68 → 104 (1줄은 68 그대로)
-        icon.classList.replace('is-entrance', 'is-loop');
     }, LIST_DELAY_MS);
 }
+
+/* AI 아이콘: 등장(1.3s)이 끝나면 바로 반복 — 데이터 준비 시점과 무관 (MDS IconAI 와 같음)
+   등장 도중 닫히면 클래스가 빠져 animationend 가 오지 않으므로 반복으로 넘어가지 않음 */
+icon.addEventListener('animationend', e => {
+    if(e.target !== icon || e.animationName !== 'iconEntranceRotate' || !icon.classList.contains('is-entrance')) return;
+    icon.classList.replace('is-entrance', 'is-loop');
+});
 
 /* 닫기는 모션 없이 바로 (운영과 같음) */
 function close(){

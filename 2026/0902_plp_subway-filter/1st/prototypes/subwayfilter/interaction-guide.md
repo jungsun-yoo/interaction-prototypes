@@ -5,7 +5,7 @@
 
 - 프로토타입: [index.html](./index.html) (`.SubwayFilter.type-2line`)
 - Figma: 35272:520538
-- 수정일: 2026-12-02
+- 수정일: 2026-12-07 (AI 아이콘 반복 시작 시점: 등장이 끝나면 바로)
 
 ## 전달 범위
 
@@ -20,7 +20,7 @@
 ## 이 화면의 핵심 인터랙션 — 이것만 구현
 
 1. **필터 열림 (높이 0 → 68)** — 300ms · `mds.motion.power3.easeOut` · 1회 (1)
-2. **AI 아이콘** — 등장 1.3s (MDS 외 회전 곡선 포함) → 반복 크기 3.5s · 회전 12s · `mds.motion.power1.easeInOut` · 무한 (2)
+2. **AI 아이콘** — 등장 1.3s (MDS 외 회전 곡선 포함) → 끝나면 바로 반복 크기 3.5s · 회전 12s · `mds.motion.power1.easeInOut` · 무한 (2)
 3. **AI 배경 글로우** — 회전 3s · linear · 무한 / 1회 번쩍임 4s 회전 + 6s 페이드 (MDS 외) / 고정 배경 페이드인 2s (3)
 4. **AI 타이틀 텍스트** — 그라디언트 흐름 4s · linear · 무한 / 쉬머 7s · `mds.motion.power3.easeInOut` · 무한, 문구가 바뀌면 처음부터 (4)
 5. **1depth 2줄 등장 (높이 68 → 104)** — 열린 뒤 1.3s (로딩 예시, 실서비스는 데이터 준비 시점), 리스트 300ms · `mds.motion.power3.easeOut` · 높이 300ms · `mds.motion.power3.easeOut` · 1회 (5)
@@ -37,7 +37,7 @@
   - 자동 재생 (`src/common/autoplay.*` · `src/js/subwayfilter_autoplay.js`)
   - 공통 `src/common/common.*` (폰 프레임 · 상태바 · 페이지 로딩 · 옵션 · 폰 동기화)
 - **실서비스로 바꿀 값**
-  - **1depth 등장 시점 (1.3초 = 로딩 예시)** — 프로토타입은 열린 뒤 **1.3초**(`subway-filter.js` 의 `LIST_DELAY_MS`)에 1depth 를 띄웁니다. 이 시간은 실서비스에서 키워드를 불러오는 **로딩이 생기는 상황을 보여 주려고 임의로 넣은 값**입니다. 실서비스는 키워드 데이터가 준비되는 때 `is-list` 를 붙입니다 (아이콘 등장 → 반복 전환도 같은 때). 아래 본문의 '열린 뒤 1.3s' 는 모두 이 시점을 뜻합니다.
+  - **1depth 등장 시점 (1.3초 = 로딩 예시)** — 프로토타입은 열린 뒤 **1.3초**(`subway-filter.js` 의 `LIST_DELAY_MS`)에 1depth 를 띄웁니다. 이 시간은 실서비스에서 키워드를 불러오는 **로딩이 생기는 상황을 보여 주려고 임의로 넣은 값**입니다. 실서비스는 키워드 데이터가 준비되는 때 `is-list` 를 붙입니다 (AI 아이콘은 이 시점과 무관하게 등장 1.3s 가 끝나면 바로 반복, 2). 아래 본문의 '열린 뒤 1.3s' 는 모두 이 시점을 뜻합니다.
   - 필터가 열리는 조건 — 프로토타입은 2단 탭 '캡/야구모자'를 누를 때, '전체'를 누르면 닫힘
   - 1depth · 2depth 키워드 목록 — `subway-filter.js` 의 `DEPTH1_ITEMS` · `DEPTH2_ITEMS` 샘플 데이터 (썸네일 `.thumb` 은 회색 자리만)
   - 1depth 2줄 나누기 — 프로토타입은 앞 절반 / 뒤 절반 (운영과 같음)
@@ -92,8 +92,8 @@
 
 ```
 탭 '캡/야구모자'
-  0ms     is-active      높이 0 → 68 (300ms) · 아이콘 등장 · 글로우 · 타이틀 모션 시작
-  1300ms  is-list        (로딩 예시 시간 · 실서비스는 키워드 데이터 준비 시점) 높이 68 → 104 (300ms) · 1depth 2줄 등장 (300ms) · 아이콘 반복으로
+  0ms     is-active      높이 0 → 68 (300ms) · 아이콘 등장 (1.3s, 끝나면 바로 반복) · 글로우 · 타이틀 모션 시작
+  1300ms  is-list        (로딩 예시 시간 · 실서비스는 키워드 데이터 준비 시점) 높이 68 → 104 (300ms) · 1depth 2줄 등장 (300ms)
 1depth 탭  has-selection  높이 104 → 68 (300ms) · 선택한 1depth 만 남고 2depth 등장 (600ms)
 × 탭      해제           높이 68 → 104 (300ms) · 1depth 2줄로
 탭 '전체'  닫힘           모든 클래스 제거 → 높이 0 즉시
@@ -135,7 +135,7 @@
 | | rotate `-140° → -20° (33%) → 0°` — `cubic-bezier(.33, 0, .2, .8)` → `cubic-bezier(.5, 1, .36, 1)` (MDS 외) |
 | 반복 (`is-loop`, 무한) | scale 3.5s `1 → 0.8 (25%) → 1.2 (75%) → 1` · `mds.motion.power1.easeInOut` |
 | | rotate 12s `0 → 115° (16.67%) → 90° (33.33%) → 0 (50%) → 0 (66.67%) → -30° (83.33%) → 0` · 바깥 `mds.motion.power1.easeInOut`, 0% · 66.67% 구간 `mds.motion.power2.easeInOut` |
-| 전환 | 1depth 가 나오는 때(프로토타입은 열린 뒤 1.3s 로딩 예시) `is-entrance` → `is-loop` (리스트 등장과 같은 때) |
+| 전환 | **등장 1.3s 가 끝나면 바로** `is-entrance` → `is-loop` (등장 rotate 의 `animationend`). 1depth 등장 · 키워드 데이터 준비 시점과 무관 (MDS IconAI 와 같음). 등장 도중 닫히면 반복으로 넘어가지 않음 |
 
 ## 3. AI 배경 글로우
 
@@ -248,9 +248,13 @@ function open(){
     clearTimeout(listTimer);
     listTimer = setTimeout(() => {
         root.classList.add('is-list');
-        icon.classList.replace('is-entrance', 'is-loop');
     }, 1300); // 로딩 예시 시간. 실서비스는 키워드 데이터가 준비되면 실행
 }
+// AI 아이콘은 데이터와 무관 — 등장이 끝나면 바로 반복
+icon.addEventListener('animationend', e => {
+    if(e.target !== icon || e.animationName !== 'iconEntranceRotate' || !icon.classList.contains('is-entrance')) return;
+    icon.classList.replace('is-entrance', 'is-loop');
+});
 function close(){
     clearTimeout(listTimer);
     root.classList.remove('is-active', 'is-list', 'has-selection');
