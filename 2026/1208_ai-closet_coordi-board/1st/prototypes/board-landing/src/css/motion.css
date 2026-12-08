@@ -1,0 +1,101 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 값(변수) 전부 · 이 파일만 고치면 시간 · 이징 · 색을 바꿀 수 있음
+   이징은 MDS 모션 토큰(../../src/common/mds-motion.css). MDS 에 없는 곡선만 값 그대로
+   1차(26-0930 recommend-analysis · 4차 공유본)와 같은 값
+   ════════════════════════════════════════════════════ */
+:root {
+    /* --mds-motion-power3-easeOut 은 공통 mds-motion.css */
+
+    /* 완료 전환 */
+    --loading-fade-duration: 100ms;
+    --loading-fade-easing: var(--mds-motion-ease);
+    
+    /* 완료 요소 페이드인 — 칩 · 핀 · 보드 버튼 · 추천 목록 (상의 · 신발은 아래 --item-mask-* 사선 마스크로 등장) */
+    --item-reveal-opacity-duration: 300ms;
+    --item-reveal-opacity-easing: var(--mds-motion-ease);
+    /* 다른 추천 로딩 중 현재 아이템 위로 흐르는 쉬머 (3차 아이템 변경과 동일) */
+    --item-loading-light-duration: 1.5s;
+    --item-loading-light-easing: linear;
+    --item-loading-light-angle: 105deg;
+    --item-loading-light-opacity: 0.7;
+    --item-retry-auto-delay: 2s;   /* [다른 추천] 누르고 2초 뒤 새 아이템 자동 도착 · 바로 교체 (프로토타입 확인용 · 실서비스는 결과 도착 시점) */
+    /* 교체 때 쉬머: 같은 속도로 계속 흐르며 새 아이템 마스크 시간 동안 페이드아웃 */
+    --item-loading-light-out-duration: var(--item-swap-mask-duration);
+    --item-loading-light-out-easing: var(--mds-motion-ease);
+    /* 추천 완료 첫 등장: 사선 마스크(아래 --item-mask-*)와 함께 0.9 → 1 확대 */
+    --item-reveal-scale-from: var(--opt-item-scale-from, 0.8);   /* 인덱스 옵션 '아이템 등장' */
+    --item-reveal-scale-duration: calc(var(--opt-item-scale-duration, 1200) * 1ms);   /* 마스크(0.6s)보다 길게 — 짧으면 가려진 동안 다 커져서 안 보임 */
+    --item-reveal-scale-easing: var(--mds-motion-power3-easeOut);
+    /* 첫 등장 쉬머: 아이템 모양 안에서 빛 띠가 왼쪽 → 오른쪽 한 번 (인덱스 옵션 '아이템 등장') */
+    --item-reveal-light-duration: calc(var(--opt-item-shimmer-duration, 1000) * 1ms);
+    --item-reveal-light-easing: ease-in-out;
+    --item-reveal-light-angle: 105deg;
+    --item-reveal-light-opacity: var(--opt-item-shimmer-opacity, 0.15);
+    --item-reveal-light-white: linear-gradient(var(--item-reveal-light-angle), transparent 33.333%, #fff 50%, transparent 66.667%);
+    --item-reveal-light-ai: linear-gradient(var(--item-reveal-light-angle), transparent 30%,
+        var(--ai-effect-color-1) 40%, var(--ai-effect-color-2) 50%, var(--ai-effect-color-3) 60%, transparent 70%);
+    /* 추천 완료 첫 등장 · 다른 추천 로딩 완료 때 아이템이 사선 마스크로 등장합니다 (3차 분석로딩_이미지와 동일) */
+    --item-mask-duration: calc(var(--opt-item-mask-duration, 1000) * 1ms);   /* 추천 완료 첫 등장 */
+    --item-swap-mask-duration: 600ms;   /* 다른 추천 교체 (개발 공유 버전 26-0930 recommend-analysis 와 같음) */
+    --item-mask-angle: 105deg;
+    --item-mask-easing: var(--mds-motion-power1-easeInOut);
+    /* 교체될 기존 아이템은 마스크 없이 빠르게 페이드아웃합니다. */
+    --item-swap-fade-duration: 200ms;
+    --item-swap-fade-easing: var(--mds-motion-ease);
+
+    --board-blur: 10px;
+    --board-dim-opacity: 0.6;
+
+    /* AI 컬러 (분석 중 이너글로우 · 아이템 첫 등장 쉬머) */
+    --ai-effect-color-1: #86baff;
+    --ai-effect-color-2: #e476ff;
+    --ai-effect-color-3: #878fff;
+    /* 분석 중 이너글로우 */
+    --inner-glow-width: 6px;
+    --inner-glow-blur: 12px;
+    --inner-glow-opacity: 0.75;
+    --inner-glow-duration: 4s;
+
+    /* AI 아이콘 반복 시간 — 최신 정의 1.8s (29CM AI렌즈 · 무신사렌즈와 같음, 공통 컴포넌트 src/components/IconAILoading) */
+    --IconAILoading-time: 1.8s;
+
+    /* 로딩 메시지 & 빛 효과*/
+    --loading-msg-color: rgb(0 0 0 / 0.45);
+    --loading-msg-size: 13px;
+    --loading-msg-weight: 500;
+    --loading-msg-line-height: 18px;
+    --loading-msg-highlight-color: #fff;
+    --loading-msg-duration: 3s; /* 빛이 한 번 지나가는 시간 */
+    --loading-msg-angle: 90deg;
+    --loading-msg-width: 20%; /* 텍스트 전체 너비 기준 */
+
+    /* 추천 완료 보드 상단 AI 글로우 (서브웨이필터 2차 · 브랜드 취향 선택 1차와 같은 값, glow.css) */
+    --board-glow-h: var(--opt-glow-height, 364);   /* 띠 높이 px (단위 없는 숫자 · 인덱스 옵션 '글로우') */
+    --board-glow-height: calc(var(--board-glow-h) * 1px);
+    --board-glow-bottom-fade: max(0px, min(calc(var(--board-glow-height) * .4), calc(100cqh - var(--board-glow-height))));   /* 띠가 보드보다 짧을 때 아래 40% 를 흐려 잘린 끝을 없앰 (glow.css) */   /* 1회 번쩍이 칩 아래 상의 · 핀까지 닿게 (브랜드 취향 선택은 80) · 원판은 띠에 맞춰 커짐 (glow.css) */
+    /* 원본 가림막(바탕색 + blur)과 같은 보임 정도의 마스크 — 점 배경을 지우지 않음 */
+    --board-glow-loop-h: calc(var(--opt-glow-loop-height, 32) * 1px);   /* 루프 보이는 높이 · 온보딩 원본(ambientGlow 덮개 blur 12)과 같은 32px */
+    --board-glow-loop-box: max(120px, var(--board-glow-loop-h));   /* 루프 그라디언트 상자 높이 (원뿔 중심 = 상자 가운데). 120 = 원래 띠 높이 */
+    --board-glow-loop-mask: linear-gradient(to bottom, rgb(0 0 0 / .5) 0, rgb(0 0 0 / .31) calc(var(--board-glow-loop-h) * .1875), rgb(0 0 0 / .16) calc(var(--board-glow-loop-h) * .375), rgb(0 0 0 / .07) calc(var(--board-glow-loop-h) * .5625), rgb(0 0 0 / .02) calc(var(--board-glow-loop-h) * .75), transparent var(--board-glow-loop-h));   /* 32px 일 때 6 · 12 · 18 · 24 · 32 와 같은 비율 */
+    --board-glow-flash-mask: linear-gradient(to bottom, rgb(0 0 0 / .89) 0, rgb(0 0 0 / .73) 12.5%, rgb(0 0 0 / .5) 25%, rgb(0 0 0 / .27) 37.5%, rgb(0 0 0 / .11) 50%, rgb(0 0 0 / .03) 62.5%, transparent 75%);   /* 띠 높이의 75%에서 사라짐 (120 → 90px, 80 → 60px, 보드 전체여도 같은 비율) */
+    --glow-periwinkle: #99ACFF;
+    --glow-pink: #E476FF;
+    --glow-sky: #659EFF;
+    --glow-lavender: #E3BCFF;
+    --glow-purple: #AF69FF;
+    --glow-cyan: #47E6ED;
+    --board-glow-flash-spin-duration: 4s;      /* 1회 번쩍: 원판 180° → 360° */
+    --board-glow-flash-fade-duration: 6s;      /* 1회 번쩍: 띠 전체 페이드아웃 */
+    --board-glow-flash-easing: cubic-bezier(0, 0, 0.2, 1);   /* MDS 외 (원본 값 그대로) · 띠 전체 페이드아웃 */
+    --board-glow-flash-spin-easing: cubic-bezier(0, 0, 0.2, 1);   /* 원판 회전 · 온보딩 · 서브웨이필터와 같은 원본 값 (MDS 외) */
+    --board-glow-flash-in-duration: calc(var(--opt-glow-flash-fade, 1000) * 1ms);   /* 1회 번쩍 원판 처음 페이드인 0 → 0.5 (인덱스 옵션 '번쩍 페이드인') */
+    --board-glow-flash-in-easing: linear;
+    --board-glow-loop-duration: 3s;            /* 루프 한 바퀴 (linear) */
+    --board-glow-loop-opacity: 0.5;
+    --board-glow-loop-in-duration: 0.5s;       /* 루프 처음 페이드인 0 → 0.5 · linear */
+    --board-glow-loop-in-easing: linear;
+
+    --board-glow-static-duration: 2s;          /* 고정 배경 페이드인 */
+    --board-glow-static-delay: 1s;
+    --board-glow-static-easing: var(--mds-motion-ease);
+}

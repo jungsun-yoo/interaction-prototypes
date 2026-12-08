@@ -1,0 +1,15 @@
+/* ════════════════════════════════════════════════════
+   wave.css — 추천 완료 시 점 배경 파형 (그리기는 src/js/wave.js · 값은 motion.css --wave-*)
+   보드 점 배경(layout.css .Board, 19px 고정) 위 · 칩 · 아이템 · 핀 뒤에 캔버스 한 장
+   모션 점은 배경 점과 별도 격자: 물결이 지나가는 자리에만 나타났다 사라짐 → 물결이 없을 때는 배경 점만
+   ════════════════════════════════════════════════════ */
+.BoardWave {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    pointer-events: none;
+    filter: blur(calc(var(--wave-dot-blur) * 1px));   /* 모션 점 블러 (motion.css · 인덱스 옵션 '블러') */
+}

@@ -1,0 +1,196 @@
+/* ════════════════════════════════════════════════════
+   layout.css — 화면 배치 (모션 없음): 화면 · 앱바 · 코디 보드(칩 · 아이템 · 핀 · 하단 버튼) · 탭 · 확인용 버튼
+   보드 값: 디자이너 시안 코디조합_시안테스트_PDP.html 의 B01 · 무신사 스타일 (보드 375 × 450)
+   ════════════════════════════════════════════════════ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+/* 폰 틀 · body · 상태바 · 하단 안전영역은 공통(../src/common/common.css .phone · .status-bar · --status-bar-h) */
+body {
+    font-family: var(--mds-font-family);
+}
+
+img { display: block; }
+button { font: inherit; color: inherit; }
+
+.Screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding-top: var(--status-bar-h);   /* 상태바 자리 (PC 폰 틀만, 실제 폰은 0) */
+    overflow: hidden;
+    background: var(--mds-color-gray100);
+}
+
+/* ── 앱바 ── */
+.AppBar {
+    z-index: 2;
+    display: flex;
+    flex: 0 0 52px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: var(--mds-color-gray100);
+}
+.AppBar-left, .AppBar-right { display: flex; align-items: center; }
+.AppBar-left { gap: 2px; }
+.AppBar-right { gap: 8px; }
+.AppBar-icon { width: 28px; height: 28px; padding: 0; border: 0; background: none; }
+.AppBar-icon svg { display: block; }
+.AppBar-title { margin: 0; font-size: 16px; font-weight: 600; line-height: 22px; color: #000; }
+.AppBar-closet {
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid var(--mds-color-gray200, #E0E0E0);
+    border-radius: 4px;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 17px;
+}
+
+.Content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+}
+.Content::-webkit-scrollbar { display: none; }
+
+/* ── 코디 보드 ── */
+.BoardSection {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 375 / 450;
+    overflow: hidden;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.Board {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-color: #fff;
+    background-image: radial-gradient(circle, #f5f5f5 1.5px, transparent 1.6px);
+    background-size: 19px 19px;
+    background-position: 5px -6px;
+}
+
+/* 아이템 자리 (시안 px ÷ 보드 375 × 450) */
+.Item { position: absolute; }
+.Item img { width: 100%; height: 100%; object-fit: contain; }
+.Top { left: 18.684%; top: 13%; width: 28.232%; height: 30.956%; }        /* 70.07, 58.5, 105.87 × 139.30 */
+.Pants { left: 18.885%; top: 46.845%; width: 27.829%; height: 39.711%; }  /* 70.82, 210.80, 104.36 × 178.70 */
+.Shoes { left: 52.533%; top: 41.593%; width: 35.733%; height: 16.148%; }  /* 197, 187.17, 134 × 72.67 */
+
+/* 핀: 아이템 오른쪽 위 (팬츠 고정 = 채움, 상의 · 신발 = 선) */
+.BoardPin { position: absolute; width: 24px; height: 24px; }
+.BoardPin--top { left: 42.098%; top: 10.333%; }     /* 157.87, 46.5 */
+.BoardPin--pants { left: 41.918%; top: 44.178%; }   /* 157.18, 198.80 */
+.BoardPin--shoes { left: 83.467%; top: 38.926%; }   /* 313, 175.17 */
+
+/* 보드 위 칩: 카테고리 · 추천 조건 */
+.BoardChips {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 12px;
+    display: flex;
+    gap: 4px;
+    overflow: hidden;
+}
+.BoardChip {
+    flex: 0 0 auto;
+    height: 29px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 3px 0 5px;
+    border: 1px solid #E0E0E0;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 17px;
+    white-space: nowrap;
+}
+.BoardChip svg, .BoardButton svg { flex: 0 0 auto; display: block; }
+
+/* 보드 아래 버튼: 추가 · 추천(파랑) / 코디 저장(검정) */
+.BoardActions {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.BoardActions-left { display: flex; gap: 8px; }
+.BoardButton {
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 11px;
+    border: 1px solid #E0E0E0;
+    border-radius: 4px;
+    background: #fff;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    color: #000;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.BoardButton--blue { border-color: rgb(36 94 255 / 0.2); color: #245EFF; }
+.BoardButton--black { border-color: #000; background: #000; color: #fff; }
+.BoardButton:disabled { opacity: 0.4; cursor: default; }
+.BoardButton:focus-visible { outline: 2px solid #245EFF; outline-offset: 2px; }
+
+/* ── 보드 아래 탭 (목업) ── */
+.Tabs { display: flex; gap: 4px; padding: 12px 16px; }
+.Tab {
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 0 8px;
+    border: 1px solid #E0E0E0;
+    border-radius: 4px;
+    background: transparent;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 18px;
+    color: #8A8A8A;
+}
+.Tab img { width: 18px; height: 18px; }
+.Tab span { font-weight: 400; color: #8A8A8A; }
+.Tab.is-on { border-color: #000; color: #000; }
+
+/* 확인용 [로딩 완료 / 다시 재생] 버튼 (프로토타입 전용) */
+.CompletionControl {
+    position: absolute;
+    z-index: 10;
+    right: 16px;
+    bottom: calc(16px + var(--safe-area-bottom));
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #000;
+    color: #fff;
+    font: 500 12px/20px var(--mds-font-family);
+    cursor: pointer;
+}
+.CompletionControl:focus-visible { outline: 2px solid #245EFF; outline-offset: 3px; }
+/* 인덱스 안에서는 인덱스 옵션 카드의 [로딩 완료]·[다시 재생]을 쓰므로 화면 안 버튼 숨김 (data-in-index: src/js/options.js) */
+:root[data-in-index] .CompletionControl { display: none; }
+.Content { padding-bottom: calc(68px + var(--safe-area-bottom)); }
+:root[data-in-index] .Content { padding-bottom: var(--safe-area-bottom); }

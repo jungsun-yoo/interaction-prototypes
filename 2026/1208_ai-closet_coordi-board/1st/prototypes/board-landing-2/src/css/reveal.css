@@ -1,0 +1,37 @@
+/* ════════════════════════════════════════════════════
+   reveal.css — 2장 추천 완료 전환: 추천 아이템(상의 · 신발)은 사선 마스크(JS index.js revealItems) + 확대 + AI 컬러 쉬머 (Type 1 과 같음) · 그 밖의 완료 요소 페이드인
+   로딩 레이어 사라짐은 loading.css
+   ════════════════════════════════════════════════════ */
+.Screen.is-complete .Top, .Screen.is-complete .Shoes {
+    animation: ItemScale var(--item-reveal-scale-duration) var(--item-reveal-scale-easing) both;
+}
+.Top { --item-silhouette: url('../img/board/top.webp'); }
+.Shoes { --item-silhouette: url('../img/board/shoes.webp'); }
+.Top::after, .Shoes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: var(--item-reveal-light-ai) 100% 0 / 300% 100% no-repeat;   /* 첫 등장 쉬머: AI 컬러 */
+    -webkit-mask: var(--item-silhouette) center / contain no-repeat;
+    mask: var(--item-silhouette) center / contain no-repeat;
+}
+.Screen.is-complete .Top::after, .Screen.is-complete .Shoes::after {
+    animation: ItemLight var(--item-reveal-light-duration) var(--item-reveal-light-easing) both;
+}
+.Screen.is-complete .CompleteOnly:not(.Item) {   /* 로딩 완료 때 나타나는 요소 (칩 · 핀 · 보드 버튼 · 추천 목록) 페이드인 0.3s ease — Type 1 과 같음 · 상의 · 신발은 위 확대 등장 */
+    animation: ItemOpacity var(--complete-fade-duration) var(--complete-fade-easing) both;
+}
+@keyframes ItemOpacity { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ItemScale { from { transform: scale(var(--item-reveal-scale-from)); } to { transform: scale(1); } }
+@keyframes ItemLight {
+    0% { background-position: 100% 0; opacity: var(--item-reveal-light-opacity); }
+    99.99% { opacity: var(--item-reveal-light-opacity); }
+    100% { background-position: 0% 0; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen .Top, .Screen .Shoes, .Screen .Top::after, .Screen .Shoes::after,
+    .Screen .CompleteOnly { animation: none; }
+}

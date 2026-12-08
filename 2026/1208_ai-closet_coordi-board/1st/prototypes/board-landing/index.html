@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ko" data-phone="375" data-index-path="../../index.html"> <!-- 폰 크기: 375×812 (common.css 프리셋). 옵션은 인덱스 옵션 카드 (CONFIG items[board-landing].options) -->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#F5F5F5"> <!-- 사파리 상단·전체 화면 상태바 색: 앱바 배경(gray100)과 같게 -->
+    <title>코디 조합 보드 랜딩</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="코디 조합 보드 랜딩"> <!-- common.js가 인덱스 CONFIG.title로 바꿈 -->
+    <link rel="icon" type="image/svg+xml" href="https://image.msscdn.net/static/assets/bi/favicon/favicon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://image.msscdn.net/static/assets/bi/favicon/favicon-32x32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="https://image.msscdn.net/static/assets/bi/favicon/favicon-180x180.png">
+    <link rel="stylesheet" href="https://static.msscdn.net/skin/musinsa/css/dsFont-1.5.css"> <!-- 폰트: Pretendard (무신사 CDN) -->
+    <link rel="stylesheet" href="../src/common/mds-motion.css?v=20261207-1">
+    <link rel="stylesheet" href="../src/common/common.css?v=20261207-1">
+    <!-- 화면 CSS (값은 motion.css 한 곳) -->
+    <link rel="stylesheet" href="./src/css/motion.css?v=20261207-1">      <!-- 모션 값(변수) 전부 -->
+    <link rel="stylesheet" href="./src/css/layout.css?v=20261207-1">      <!-- 화면 배치 · 새 보드(칩 · 핀 · 하단 버튼) (모션 없음) -->
+    <link rel="stylesheet" href="./src/css/loading.css?v=20261207-1">     <!-- 분석 중 로딩: 로딩 영역 · 로딩 문구 -->
+    <link rel="stylesheet" href="./src/css/reveal.css?v=20261207-1">      <!-- 추천 완료: 아이템 등장 · 빛 -->
+    <link rel="stylesheet" href="./src/css/retry.css?v=20261207-1">       <!-- [추천] 다시 추천: 쉬머 · 사선 마스크 교체 -->
+    <link rel="stylesheet" href="./src/css/glow.css?v=20261207-1">        <!-- 추천 완료: 보드 상단 AI 글로우 (1회 번쩍 + 루프) -->
+    <link rel="stylesheet" href="../src/components/IconAILoading/img-css/icon-ai-loading-img.css?v=20261207-1"> <!-- 분석 중 AI 아이콘 반복 (공통 컴포넌트 1.8s) -->
+</head>
+<body>
+    <!-- 코디 조합 보드 랜딩 (26-1207 고도화, 1차: 26-0930 recommend-analysis)
+         새 보드: 디자이너 시안 코디조합_시안테스트_PDP.html 의 B01 · 무신사 스타일
+         흐름: 분석 중(보드 블러 · AI 아이콘 · 이너글로우) → [로딩 완료] 추천 완료(상의 · 신발 등장)
+               → 보드 [추천] → 다시 추천 중(상의 · 신발 쉬머) → [로딩 완료] 새 아이템 사선 마스크로 교체 -->
+    <div class="phone">
+        <!-- status-bar: PC 폰 프레임에서만 보임 (터치 기기는 common.css가 숨김) -->
+        <div class="status-bar is-dark" aria-hidden="true">
+            <span class="status-bar-time">9:41</span>
+            <svg class="status-bar-icons" width="51.4012" height="13" viewBox="26 0 51.4012 13" fill="none">
+                <path d="M32.1152 10.085C33.535 8.85937 35.6144 8.8595 37.0342 10.085C37.1056 10.1509 37.1474 10.2445 37.1494 10.3428C37.1514 10.441 37.1136 10.5357 37.0449 10.6045L34.8213 12.8945C34.7562 12.9617 34.6678 12.9999 34.5752 13C34.4825 13 34.3933 12.9618 34.3281 12.8945L32.1045 10.6045C32.0359 10.5356 31.998 10.441 32 10.3428C32.002 10.2445 32.0437 10.1508 32.1152 10.085ZM29.1094 7.26172C32.1685 4.35713 36.9058 4.35713 39.9648 7.26172C40.0339 7.32982 40.0732 7.42351 40.0742 7.52148C40.0751 7.61935 40.0373 7.71377 39.9697 7.7832L38.6846 9.1084C38.5521 9.24367 38.338 9.24698 38.2021 9.11523C37.1977 8.1868 35.8912 7.67185 34.5361 7.67188C33.1818 7.67245 31.876 8.18733 30.8721 9.11523C30.7362 9.24697 30.5221 9.24374 30.3896 9.1084L29.1045 7.7832C29.0367 7.71385 28.9992 7.61941 29 7.52148C29.0009 7.42352 29.0404 7.32981 29.1094 7.26172ZM26.1074 4.44238C30.7993 -0.147226 38.2007 -0.147163 42.8926 4.44238C42.9605 4.51057 42.9994 4.60393 43 4.70117C43.0005 4.79826 42.9625 4.89204 42.8955 4.96094L41.6094 6.28613C41.4768 6.42211 41.2616 6.42382 41.127 6.29004C39.3393 4.55527 36.9666 3.588 34.5 3.58789C32.0334 3.58801 29.6608 4.55527 27.873 6.29004C27.7385 6.42393 27.523 6.42228 27.3906 6.28613L26.1035 4.96094C26.0365 4.89201 25.9995 4.79823 26 4.70117C26.0006 4.60393 26.0395 4.51052 26.1074 4.44238Z" fill="currentColor"/>
+                <mask id="statusBarBatteryMask" fill="white">
+                    <path d="M50 4C50 1.79086 51.7909 0 54 0H71C73.2091 0 75 1.79086 75 4V9C75 11.2091 73.2091 13 71 13H54C51.7909 13 50 11.2091 50 9V4Z" fill-rule="evenodd" clip-rule="evenodd"/>
+                </mask>
+                <path opacity="0.35" d="M54 13H71C73.2091 13 75 11.2091 75 9V4C75 1.79086 73.2091 0 71 0H54C51.7909 0 50 1.79086 50 4V9C50 11.2091 51.7909 13 54 13Z" stroke-width="2.11017" stroke="currentColor" mask="url(#statusBarBatteryMask)"/>
+                <path opacity="0.4" d="M76 5V9.22034C76.8491 8.86291 77.4012 8.0314 77.4012 7.11017C77.4012 6.18894 76.8491 5.35744 76 5" fill="currentColor"/>
+                <path d="M52 4C52 2.89543 52.8954 2 54 2H71C72.1046 2 73 2.89543 73 4V9C73 10.1046 72.1046 11 71 11H54C52.8954 11 52 10.1046 52 9V4Z" fill="currentColor"/>
+            </svg>
+        </div>
+
+        <main class="Screen" aria-label="코디 조합">
+            <header class="AppBar" aria-label="코디 조합 앱바">
+                <div class="AppBar-left">
+                    <button class="AppBar-icon" type="button" aria-label="뒤로"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M17 6L9 14L17 22" stroke="#000" stroke-width="1.5"/></svg></button>
+                    <h1 class="AppBar-title">코디 조합</h1>
+                </div>
+                <div class="AppBar-right">
+                    <button class="AppBar-closet" type="button">나의 옷장</button>
+                    <button class="AppBar-icon" type="button" aria-label="홈"><svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M4.5 12.5L14 4.5L23.5 12.5V23.5H4.5V12.5Z" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/><path d="M14 23.5V17" stroke="#000" stroke-width="1.5"/></svg></button>
+                </div>
+            </header>
+            <section class="Content" aria-label="코디 조합 로딩" aria-busy="true">
+                <div class="BoardSection" aria-label="코디 보드">
+                    <div class="Board" aria-hidden="true">
+                        <!-- 추천 완료: 보드 상단 AI 글로우 120px (칩 · 아이템 뒤) -->
+                        <div class="BoardGlow">
+                            <div class="BoardGlow-top"></div>
+                            <div class="BoardGlow-effect"><div class="BoardGlow-spinner"></div></div>
+                            <!-- 고정 배경: 피그마 사다리꼴 SVG(360 × 48, 블러 12.5)를 CSS 로 옮김 — iOS 사파리가 SVG filter 블러를 그리지 않아서 (glow.css) -->
+                            <div class="BoardGlow-static" aria-hidden="true"><div class="BoardGlow-static-blur"><div class="BoardGlow-static-shape"></div></div></div>
+                        </div>
+                        <!-- 보드 위 칩: 카테고리 · 추천 조건 -->
+                        <div class="BoardChips CompleteOnly">
+                            <button class="BoardChip" type="button">카테고리 3<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.40039 4.7998L5.78826 8.18767C5.90542 8.30483 6.09537 8.30483 6.21252 8.18767L9.60039 4.7998" stroke="#000"/></svg></button>
+                            <button class="BoardChip" type="button">추천 조건 선택<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.40039 4.7998L5.78826 8.18767C5.90542 8.30483 6.09537 8.30483 6.21252 8.18767L9.60039 4.7998" stroke="#000"/></svg></button>
+                        </div>
+                        <!-- 아이템: 팬츠는 PDP 상품(고정), 상의 · 신발이 AI 추천 아이템 (.is-recommend)
+                             인덱스 옵션 '고정 아이템' = 상의 면 상의 고정 · 하의 · 신발 추천 (src/js/index.js applyFixedItem) -->
+                        <div class="Item Pants" data-name="pants"><img src="src/img/board/pants.webp" width="300" height="479" alt="커브드 이지 팬츠 (라이트 올리브)"></div>
+                        <div class="Item Top is-recommend" data-name="top"><img src="src/img/board/top.webp" width="300" height="378" alt="EL ONEMORE 스몰로고 트랙 카라 티셔츠"></div>
+                        <div class="Item Shoes is-recommend" data-name="shoes"><img src="src/img/board/shoes.webp" width="300" height="226" alt="뉴발란스 574 그레이"></div>
+                        <img class="BoardPin BoardPin--pants CompleteOnly" src="src/img/board/IconPinOn.svg" width="24" height="24" alt="팬츠 고정됨">
+                        <img class="BoardPin BoardPin--top CompleteOnly" src="src/img/board/IconPinOff.svg" width="24" height="24" alt="상의 고정 안 됨">
+                        <img class="BoardPin BoardPin--shoes CompleteOnly" src="src/img/board/IconPinOff.svg" width="24" height="24" alt="신발 고정 안 됨">
+                        <!-- 하단 버튼: 추가 · 추천 / 코디 저장 -->
+                        <div class="BoardActions CompleteOnly">
+                            <div class="BoardActions-left">
+                                <button class="BoardButton" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8.0002 3.2002V8.0002M8.0002 8.0002V12.8002M8.0002 8.0002H3.2002M8.0002 8.0002H12.8002" stroke-miterlimit="10" stroke="currentColor"/></svg>추가</button>
+                                <button class="BoardButton BoardButton--blue BoardRetry" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 4.28564H4.24665C6.21913 4.28564 7.81814 5.88466 7.81814 7.85714C7.81814 9.82962 9.41716 11.4286 11.3896 11.4286H13.9999M12.1818 13.2143L13.9999 11.4286L12.1818 9.64296" stroke="currentColor"/><path d="M2 11.4282H4.24679C6.21919 11.4282 7.81814 9.82927 7.81814 7.85687C7.81814 5.88446 9.41709 4.28551 11.3895 4.28551H13.9999M12.1818 2.49983L13.9999 4.28551L12.1818 6.07119" stroke="currentColor"/></svg>추천</button>
+                            </div>
+                            <button class="BoardButton BoardButton--black" type="button"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.59961 13.4106V2.8998C3.59961 2.84458 3.64438 2.7998 3.69961 2.7998H12.2996C12.3548 2.7998 12.3996 2.84458 12.3996 2.8998V13.4106C12.3996 13.4909 12.3097 13.5385 12.2433 13.4932L8.05594 10.6382C8.02196 10.615 7.97726 10.615 7.94328 10.6382L3.75594 13.4932C3.68956 13.5385 3.59961 13.4909 3.59961 13.4106Z" fill="#fff" stroke="#fff"/></svg>코디 저장</button>
+                        </div>
+                    </div>
+                    <div class="Dim" data-name="dim" aria-hidden="true"></div>
+                    <div class="AILoading" data-name="AI Loading">
+                        <div class="Effect" aria-hidden="true"><div class="InnerGlow"></div></div>
+                        <div class="IconAIContainer" role="status">
+                            <div class="IconAI" aria-hidden="true">
+                                <div class="IconAILoading is-playing">
+                                    <span><img src="../src/components/IconAILoading/img-css/IconAI.svg" width="32" height="32" alt=""></span>
+                                    <span><img src="../src/components/IconAILoading/img-css/IconAI.svg" width="32" height="32" alt=""></span>
+                                    <span><img src="../src/components/IconAILoading/img-css/IconAI.svg" width="32" height="32" alt=""></span>
+                                    <span><img src="../src/components/IconAILoading/img-css/IconAI.svg" width="32" height="32" alt=""></span>
+                                </div>
+                            </div>
+                            <div class="LoadingMsg" data-name="Loading Msg"><p data-text="조건에 맞는 아이템을 고르고 있어요.">조건에 맞는 아이템을 고르고 있어요.</p></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 보드 아래 (AI 추천 · 내 옷 · 브랜드 코디 탭): 추천 완료 때 페이드인. 추천 세트 · 코디된 아이템 목록은 생략 -->
+                <div class="RecommendationContent CompleteOnly">
+                    <div class="Tabs">
+                        <button class="Tab is-on" type="button"><img src="src/img/IconAI.svg" width="18" height="18" alt="">AI 추천 <span>10</span></button>
+                        <button class="Tab" type="button">내 옷 <span>5</span></button>
+                        <button class="Tab" type="button">브랜드 코디 <span>18</span></button>
+                    </div>
+                </div>
+            </section>
+
+            <button class="CompletionControl" type="button">로딩 완료</button>
+        </main>
+    </div>
+
+    <script src="../src/common/common.js?v=20261207-1"></script>
+    <script src="./src/js/index.js?v=20261207-1"></script>     <!-- 분석 · 완료 · 다시 추천 · 다시 재생 흐름 -->
+    <script src="./src/js/glow-cover.js?v=20261207-1"></script> <!-- 1회 번쩍 마스크: 원본 덮개 모양 (비교용) -->
+    <script src="./src/js/glow.js?v=20261207-1"></script>      <!-- 글로우 재생바 (프로토타입 확인용) -->
+    <script src="./src/js/options.js?v=20261207-1"></script>   <!-- 인덱스 옵션 카드 연결 (프로토타입 확인용) -->
+</body>
+</html>
