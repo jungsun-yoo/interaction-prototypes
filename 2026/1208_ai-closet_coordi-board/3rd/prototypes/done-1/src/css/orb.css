@@ -1,0 +1,58 @@
+/* ════════════════════════════════════════════════════
+   orb.css — 빛 구체 (Orb): 보드가 보이는 동안 계속 떠다니는 무신사 AI 색 구름
+   무신사 렌즈 AI 사진 분석 로딩의 빛 구체(26-1002_무신사렌즈 aiPhotoAnalysis css/loading.css 4-2)를 옮김
+     렌즈의 빛(딤 + 원본 사진 밝힘)은 딤이 없으면 보이지 않아 빼고, 구체만 씀
+   움직임: 가로 · 세로를 따로 왕복 (시간이 달라 곡선으로 훑음) · 시작은 보드 가운데에서 왼쪽 위로
+   겹치는 순서: 항상 바탕 · 도트 위, 아이템 아래 (보드 맨 앞 요소 → 아이템 · 칩 · 핀 · 버튼이 그 위에 그려짐) → 옷 색은 그대로
+   값은 motion.css --board-orb-*
+   ════════════════════════════════════════════════════ */
+.BoardOrb {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+/* 가로 · 세로 이동 층: 보드와 같은 크기라 translate % = 보드 너비 · 높이 기준 (화면 크기 옵션이 바뀌어도 같은 비율로 움직임) */
+.BoardOrbX,
+.BoardOrbY {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+}
+/* 시작: 두 방향 모두 범위 한가운데, 왼쪽 위로 출발 (한 방향 시간 × 1.5 만큼 앞당겨 시작 · 렌즈와 같은 계산) */
+.BoardOrbX { animation: BoardOrbMoveX var(--board-orb-x-duration) var(--board-orb-easing) calc(var(--board-orb-x-duration) * -1.5) infinite alternate; }
+.BoardOrbY { animation: BoardOrbMoveY var(--board-orb-y-duration) var(--board-orb-easing) calc(var(--board-orb-y-duration) * -1.5) infinite alternate; }
+@keyframes BoardOrbMoveX {
+    from { transform: translateX(var(--board-orb-x-from)); }
+    to { transform: translateX(var(--board-orb-x-to)); }
+}
+@keyframes BoardOrbMoveY {
+    from { transform: translateY(var(--board-orb-y-from)); }
+    to { transform: translateY(var(--board-orb-y-to)); }
+}
+/* 구체: 이동 층 왼쪽 위(= 지금 빛 중심)에 지름 --board-orb-size 원. 색 3개 원형 그라데이션 → 둥글게 자른 뒤 blur */
+.BoardOrbBall {
+    position: absolute;
+    left: calc(var(--board-orb-size) / -2);
+    top: calc(var(--board-orb-size) / -2);
+    width: var(--board-orb-size);
+    height: var(--board-orb-size);
+    border-radius: 50%;
+    opacity: var(--board-orb-opacity);
+    filter: blur(var(--board-orb-blur));
+    background: radial-gradient(circle closest-side at 50% 50%,
+        rgb(from var(--board-orb-color-1) r g b / var(--board-orb-stop-1)) var(--board-orb-pos-1),
+        rgb(from var(--board-orb-color-2) r g b / var(--board-orb-stop-2)) var(--board-orb-pos-2),
+        rgb(from var(--board-orb-color-3) r g b / var(--board-orb-stop-3)) var(--board-orb-pos-3),
+        rgb(from var(--board-orb-color-3) r g b / 0) var(--board-orb-end));
+}
+
+/* 끄기 */
+:root[data-board-orb="off"] .BoardOrb { display: none; }
+
+/* 움직임 줄이기: 보드 가운데(이동 범위 한가운데)에 멈춤 */
+@media (prefers-reduced-motion: reduce) {
+    .BoardOrbX { animation: none; transform: translateX(calc((var(--board-orb-x-from) + var(--board-orb-x-to)) / 2)); }
+    .BoardOrbY { animation: none; transform: translateY(calc((var(--board-orb-y-from) + var(--board-orb-y-to)) / 2)); }
+}

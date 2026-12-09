@@ -1,0 +1,27 @@
+/* ════════════════════════════════════════════════════
+   reveal.css — 아이템 빛 레이어 · 물결 캔버스 자리
+   2nd: 추천이 끝난 뒤의 상황부터 시작 → 첫 등장(확대 · 쉬머 · 완료 요소 페이드인)은 없음
+   빛 레이어(::after)는 다른 추천 중 쉬머(retry.css)가 씀 · 물결(.ItemLift)은 새 아이템으로 바뀔 때 (src/js/lift.js)
+   ════════════════════════════════════════════════════ */
+.Top { --item-silhouette: url('../img/board/top.webp'); }
+.Shoes { --item-silhouette: url('../img/board/shoes.webp'); }
+.Pants { --item-silhouette: url('../img/board/pants.webp'); }
+/* 아이템 모양 빛 레이어 — 다른 추천 중 쉬머(retry.css) */
+.Item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: 100% 0 / 300% 100% no-repeat;
+    -webkit-mask: var(--item-silhouette) center / contain no-repeat;
+    mask: var(--item-silhouette) center / contain no-repeat;
+}
+/* 아이템 파형 캔버스 (src/js/lift.js) */
+.Item .ItemLift {
+    position: absolute;
+    inset: -16px;   /* lift.js PAD 와 같게 */
+    width: calc(100% + 32px);
+    height: calc(100% + 32px);
+    pointer-events: none;
+}

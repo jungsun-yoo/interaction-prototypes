@@ -1,0 +1,21 @@
+/* ════════════════════════════════════════════════════
+   retry.css — 다시 추천: 보드 [추천] 탭 → 추천 아이템(.is-recommend · 상의 · 신발 또는 하의 · 신발) 쉬머 반복 → 새 아이템 사선 마스크 교체
+   마스크 경계 계산 · 교체 순서는 src/js/index.js (startItemLoading · completeItemLoading · swapItemImage)
+   ════════════════════════════════════════════════════ */
+/* 교체 (.is-mask-swap): 새 이미지(.ItemSwapImage)는 기존 이미지 위에 겹쳐 사선 마스크로 등장, 등장 빛(reveal.css)은 끔 */
+.Screen.is-complete .Item.is-mask-swap::after { animation: none; }
+.Item .ItemSwapImage { position: absolute; inset: 0; }
+
+/* 다른 추천 중 (.is-item-loading) */
+.Screen.is-complete.is-item-loading .Item.is-recommend::after {
+    background-image: linear-gradient(var(--item-loading-light-angle), transparent 33.333%, #fff 50%, transparent 66.667%);
+    animation: ItemLoadingLight var(--item-loading-light-duration) var(--item-loading-light-easing) infinite both;
+}
+@keyframes ItemLoadingLight {
+    from { background-position: 100% 0; opacity: var(--item-loading-light-opacity); }
+    to { background-position: 0% 0; opacity: var(--item-loading-light-opacity); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen.is-complete.is-item-loading .Item.is-recommend::after { animation: none; }
+}

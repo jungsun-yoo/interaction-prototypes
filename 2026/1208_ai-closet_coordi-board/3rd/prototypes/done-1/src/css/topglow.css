@@ -1,0 +1,85 @@
+/* ════════════════════════════════════════════════════
+   topglow.css — 보드 상단 AI 글로우 (1st glow.css 의 루프 그라디언트 + 고정 배경만, 1회 번쩍은 뺌)
+   2nd 는 추천이 끝난 뒤라 처음부터 깔려 있음 (완료 신호 · 등장 지연 없음)
+     루프      .BoardGlow-top    : 상단 가장자리 32px 에서 원뿔 그라데이션 회전 반복 (3s · linear · 무한)
+     고정 배경 .BoardGlow-static : 사다리꼴 360 × 48 · 블러 12.5 (피그마 SVG 를 CSS 로, iOS 사파리 SVG 블러 미지원)
+   겹치는 순서: 바탕 · 도트 · 빛 구체 위, 칩 · 아이템 · 핀 · 버튼 아래
+   인덱스 옵션 '상단 글로우' 로 켜고 끔 (:root[data-top-glow="off"]) · 값은 motion.css --board-glow-*
+   ════════════════════════════════════════════════════ */
+@property --board-glow-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.BoardGlow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 0;   /* 안쪽 루프(1) · 고정 배경(2)을 이 상자 안에 가둠 → 뒤에 오는 칩 · 아이템 · 핀 · 버튼이 그 위에 그려짐 (없으면 안쪽 z-index 가 보드 전체 기준이 되어 칩 위로 올라감) */
+    height: var(--board-glow-loop-box);
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    clip-path: inset(0 round 12px 12px 0 0);   /* iOS 사파리: 둥근 모서리 + overflow hidden 이 블러 · 애니메이션 자식(고정 배경 블러 · 루프 회전)을 못 잘라 좌상단 라운드 바깥으로 새어 나옴 → clip-path 로 한 번 더 자름 */
+    pointer-events: none;
+}
+
+/* ── 고정 배경 (사다리꼴) ── */
+.BoardGlow-static {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    width: 360px;
+    height: 48px;
+    overflow: hidden;   /* 원본 SVG clipPath (360 × 48) */
+}
+/* 블러는 바깥 상자(filter)에, 모양 자르기는 안쪽(clip-path)에 — 한 요소에 두면 블러한 뒤 잘려서 가장자리가 날카로워짐 */
+.BoardGlow-static-blur {
+    position: absolute;
+    inset: 0;
+    filter: blur(12.5px);   /* 원본 feGaussianBlur stdDeviation 12.5 */
+}
+/* 원본 경로 M-74 -14 H341 L323.214 3.519 L136.464 24 L-36.65 6.727 Z → 상자(415 × 38)를 (-74, -14) 에 두고 상자 기준 좌표로 */
+.BoardGlow-static-shape {
+    position: absolute;
+    left: -74px;
+    top: -14px;
+    width: 415px;
+    height: 38px;
+    clip-path: polygon(0 0, 415px 0, 397.214px 17.519px, 210.464px 38px, 37.35px 20.727px);
+    background: linear-gradient(to left,
+        rgb(194 218 255 / .57) 40.3px,
+        rgb(204 194 255 / .5) 256.2px,
+        #C2DAFF 323.7px);
+}
+
+/* ── 상단 그라디언트 루프 ── */
+.BoardGlow-top {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    opacity: var(--board-glow-loop-opacity);
+    background: conic-gradient(
+        from var(--board-glow-angle) at 50% 50%,
+        var(--glow-periwinkle) 0deg,
+        var(--glow-pink) 90deg,
+        var(--glow-sky) 180deg,
+        var(--glow-lavender) 270deg,
+        var(--glow-periwinkle) 360deg
+    );
+    /* 위 가장자리 32px 만 보이게 투명 마스크 (흰 가림막을 쓰지 않아 아래 도트 · 빛 구체가 그대로 보임) */
+    -webkit-mask-image: var(--board-glow-loop-mask);
+    mask-image: var(--board-glow-loop-mask);
+    animation: boardGlowRotate var(--board-glow-loop-duration) linear infinite;
+}
+@keyframes boardGlowRotate { from { --board-glow-angle: 0deg; } to { --board-glow-angle: 360deg; } }
+
+/* 끄기 */
+:root[data-top-glow="off"] .BoardGlow { display: none; }
+
+/* 움직임 줄이기: 루프는 멈추고 고정 배경만 */
+@media (prefers-reduced-motion: reduce) {
+    .BoardGlow-top { animation: none; }
+}

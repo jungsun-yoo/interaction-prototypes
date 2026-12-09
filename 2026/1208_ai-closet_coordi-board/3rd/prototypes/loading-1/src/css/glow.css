@@ -1,0 +1,196 @@
+/* ════════════════════════════════════════════════════
+   glow.css — 추천 완료 시 보드 상단 AI 글로우 (서브웨이필터 2차 · 브랜드 취향 선택 1차와 같은 구성)
+   보드 위 120px 띠 (--board-glow-height) · 칩 · 아이템 · 핀 뒤, 점 배경 위
+     1회 번쩍  .BoardGlow-effect : 110% 원판 180° → 360° 회전 + 띠 전체 페이드아웃
+     루프      .BoardGlow-top    : 상단 가장자리 conic 회전 반복
+     고정 배경 .BoardGlow-static : 사다리꼴 SVG 360 × 48, 완료 1초 뒤 페이드인
+   값은 전부 motion.css (--board-glow-*) · 시작은 .Screen.is-complete (다시 재생하면 처음부터 다시)
+   ════════════════════════════════════════════════════ */
+@property --board-glow-angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+.BoardGlow {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 0;
+    height: min(var(--board-glow-height), 100%);   /* 보드보다 크게는 안 커짐 (배경 높이 최대 = 보드 높이) */
+    container-type: size;   /* 원판 크기를 띠 너비 · 높이(cqw · cqh)로 계산 */
+    overflow: hidden;
+    border-radius: 12px 12px 0 0;
+    pointer-events: none;
+}
+/* 띠가 보드보다 짧으면(보드 전체 크기 끔) 띠 아래 끝에서 글로우가 잘려 보이지 않게 아래쪽을 흐림 (--board-glow-bottom-fade)
+   띠 전체에 걸어서 번쩍 · 마스크 보기 색이 함께 흐려짐 (루프 · 고정 글로우는 맨 위라 영향 없음) */
+:root[data-glow-full="off"] .BoardGlow {
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - var(--board-glow-bottom-fade)), transparent);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - var(--board-glow-bottom-fade)), transparent);
+}
+/* 흐림 길이는 보드 아래까지 남은 거리를 넘지 않게 → 띠가 보드 높이에 가까워지면 흐림도 0 으로 (보드 끝 = 보드 모서리에서 끝남) */
+.Board { container-type: size; }
+/* 기본: 띠를 보드 높이만큼 (보드 375 × 450, 폭에 따라 비율대로) · data-glow-full="off" 면 --board-glow-height */
+:root:not([data-glow-full="off"]) .BoardGlow { height: 100%; border-radius: inherit; }
+/* 확인용 (인덱스 옵션 '루프 그라디언트' · '고정 글로우' 끄기): 잠시 가림. visibility 라 애니메이션 시간은 그대로 → 다시 켜면 그 시점 모습 */
+:root[data-glow-loop="off"] .BoardGlow-top,
+:root[data-glow-static="off"] .BoardGlow-static { visibility: hidden; }
+/* 1회 번쩍 마스크 비교 (인덱스 옵션 '번쩍 마스크'): 원본 덮개 = 원본 바탕색 덮개와 같은 모양 (src/js/glow-cover.js 가 띠 크기에 맞춰 그림)
+   기본(띠 비율) = motion.css --board-glow-flash-mask (띠 높이의 75%까지 위→아래 그라디언트) */
+:root[data-glow-flash-mask="cover"] .BoardGlow { --board-glow-flash-mask: var(--board-glow-flash-cover); }
+:root[data-glow-flash-mask="full"] .BoardGlow { --board-glow-flash-mask: linear-gradient(#000, #000); }   /* 전체: 마스크 없이 띠 전체에 번쩍 */
+/* 좌 · 상 · 우: 세 가장자리에서 안쪽으로 흐려짐. 안쪽 모서리를 둥글게 → src/js/glow-cover.js 가 그린 SVG(--board-glow-flash-edges)
+   (두께 '가장자리 두께' · 둥글기 '안쪽 모서리'). JS 전에는 아래 직각 그라디언트 3장으로 대신 */
+:root:not([data-glow-flash-mask]) .BoardGlow,   /* 기본 = 좌 · 상 · 우 */
+:root[data-glow-flash-mask="edges"] .BoardGlow {
+    --board-glow-edge: calc(var(--opt-glow-edge, 64) * 1px);
+    --board-glow-flash-mask: var(--board-glow-flash-edges,
+        linear-gradient(to bottom, #000 0, rgb(0 0 0 / .5) calc(var(--board-glow-edge) * .4), transparent var(--board-glow-edge)),
+        linear-gradient(to right, #000 0, rgb(0 0 0 / .5) calc(var(--board-glow-edge) * .4), transparent var(--board-glow-edge)),
+        linear-gradient(to left, #000 0, rgb(0 0 0 / .5) calc(var(--board-glow-edge) * .4), transparent var(--board-glow-edge)));
+}
+/* 확인용 (인덱스 옵션 '마스크 영역 보기'): 루프 · 번쩍 마스크를 색으로 덮어 보여 줌 — 색이 진할수록 글로우가 많이 보이는 곳
+   빨강 = 루프 마스크(--board-glow-loop-mask) · 초록 = 1회 번쩍 마스크(--board-glow-flash-mask) */
+:root[data-glow-mask="on"] .BoardGlow::before,
+:root[data-glow-mask="on"] .BoardGlow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    pointer-events: none;
+}
+:root[data-glow-mask="on"] .BoardGlow::before { background: #00C853; -webkit-mask-image: var(--board-glow-flash-mask); mask-image: var(--board-glow-flash-mask); -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+:root[data-glow-mask="on"] .BoardGlow::after { background: #FF3B30; -webkit-mask-image: var(--board-glow-loop-mask); mask-image: var(--board-glow-loop-mask); }
+/* 완료 전에는 아무것도 보이지 않음 (보드 블러 중) */
+.Screen:not(.is-complete) .BoardGlow { visibility: hidden; }
+
+/* ── 고정 배경 (사다리꼴 SVG) ── */
+.BoardGlow-static {
+    display: block;
+    position: relative;
+    z-index: 3;
+    width: 360px;
+    height: 48px;
+    overflow: hidden;   /* 원본 SVG clipPath (360 × 48) */
+    opacity: 0;
+}
+/* 원본 SVG 와 같은 모양 · 색 · 블러를 CSS 로 (iOS 사파리는 SVG filter 블러를 그리지 않음)
+   블러는 바깥 상자(filter)에, 모양 자르기는 안쪽(clip-path)에 — 한 요소에 두면 블러한 뒤 잘려서 가장자리가 날카로워짐 */
+.BoardGlow-static-blur {
+    position: absolute;
+    inset: 0;
+    filter: blur(12.5px);   /* 원본 feGaussianBlur stdDeviation 12.5 */
+}
+/* 원본 경로 M-74 -14 H341 L323.214 3.519 L136.464 24 L-36.65 6.727 Z → 상자(415 × 38)를 (-74, -14) 에 두고 상자 기준 좌표로 */
+.BoardGlow-static-shape {
+    position: absolute;
+    left: -74px;
+    top: -14px;
+    width: 415px;
+    height: 38px;
+    clip-path: polygon(0 0, 415px 0, 397.214px 17.519px, 210.464px 38px, 37.35px 20.727px);
+    /* 원본 linearGradient x 300.686 → -11.157 (오른쪽 → 왼쪽), 정지점 0 · 0.692 · 0.909 를 상자 오른쪽 끝에서 잰 거리로 */
+    background: linear-gradient(to left,
+        rgb(194 218 255 / .57) 40.3px,
+        rgb(204 194 255 / .5) 256.2px,
+        #C2DAFF 323.7px);
+}
+.Screen.is-complete .BoardGlow-static {
+    animation: boardGlowFadeIn var(--board-glow-static-duration) var(--board-glow-static-easing) var(--board-glow-static-delay) forwards;
+}
+
+/* ── 상단 그라디언트 루프 ── */
+.BoardGlow-top {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--board-glow-loop-box);   /* 띠가 보드 전체로 커져도 루프 상자는 그대로 → 회전 중심이 내려가지 않아 위쪽 가장자리 색이 원래처럼 돌아감 */
+    z-index: 1;
+    opacity: var(--board-glow-loop-opacity);
+    background: conic-gradient(
+        from var(--board-glow-angle) at 50% 50%,
+        var(--glow-periwinkle) 0deg,
+        var(--glow-pink) 90deg,
+        var(--glow-sky) 180deg,
+        var(--glow-lavender) 270deg,
+        var(--glow-periwinkle) 360deg
+    );
+}
+/* 가림막 대신 마스크: 원본은 바탕색 가림막(위 0 · blur 12)으로 덮어 위쪽 가장자리만 보이게 했는데,
+   흰 가림막이 보드 점 배경까지 지워 띠 경계가 보여서 같은 보임 정도(1 − 가우시안 누적)를 투명 마스크로 옮김 → 점 배경 그대로 */
+.BoardGlow-top {
+    -webkit-mask-image: var(--board-glow-loop-mask);
+    mask-image: var(--board-glow-loop-mask);
+}
+.Screen.is-complete .BoardGlow-top {
+    animation: boardGlowRotate var(--board-glow-loop-duration) linear infinite,
+        boardGlowLoopIn var(--board-glow-loop-in-duration) var(--board-glow-loop-in-easing) both;   /* 처음엔 안 보이다가 페이드인 */
+}
+@keyframes boardGlowLoopIn { from { opacity: 0; } to { opacity: var(--board-glow-loop-opacity); } }
+
+/* ── 완료 순간 1회 번쩍 ── */
+.BoardGlow-effect {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    opacity: 0;
+}
+/* 가림막(위 20 · blur 16) 대신 같은 보임 정도의 투명 마스크 */
+.BoardGlow-effect {
+    -webkit-mask-image: var(--board-glow-flash-mask);   /* 여러 장(좌 · 상 · 우)이어도 크기 · 반복은 한 값이 모두에 적용 */
+    mask-image: var(--board-glow-flash-mask);
+    -webkit-mask-size: 100% 100%;   /* 원본 덮개(SVG)일 때 띠 크기에 꼭 맞게 */
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+}
+/* 원판 바깥 색: 원본은 바탕색이지만 점 배경을 덮지 않게 투명으로 (흰 바탕에서는 같은 모습)
+   원판: 띠 가운데 정원. 지름 = 띠 너비의 110%(원본) 와 띠 대각선 × 1.04 중 큰 값
+     → 띠가 납작하면 원본 그대로(375 × 120 이면 110% 쪽), 높이를 키우거나 폭이 좁아져도 네 귀퉁이까지 덮음 (모서리 비어 보임 방지) */
+.BoardGlow-spinner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    width: max(110cqw, calc(hypot(100cqw, 100cqh) * 1.04));
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    transform: rotate(180deg);
+    border-radius: 50%;
+    opacity: .5;
+    filter: blur(20px);
+    background: conic-gradient(
+        transparent 0deg,
+        var(--glow-purple) 30deg,
+        var(--glow-sky) 60deg,
+        var(--glow-cyan) 90deg,
+        transparent 100deg,
+        transparent 360deg
+    );
+}
+.Screen.is-complete .BoardGlow-effect {
+    animation: boardGlowFadeOut var(--board-glow-flash-fade-duration) var(--board-glow-flash-easing) forwards;
+}
+.Screen.is-complete .BoardGlow-spinner {
+    animation: boardGlowSpin var(--board-glow-flash-spin-duration) var(--board-glow-flash-spin-easing) forwards,
+        boardGlowFlashIn var(--board-glow-flash-in-duration) var(--board-glow-flash-in-easing) both;   /* 처음엔 0 → .5 페이드인 (띠 페이드아웃과 곱해짐) */
+}
+
+@keyframes boardGlowFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes boardGlowFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes boardGlowFlashIn { from { opacity: 0; } to { opacity: .5; } }   /* 원판 기본 불투명도 .5 까지 */
+@keyframes boardGlowRotate { from { --board-glow-angle: 0deg; } to { --board-glow-angle: 360deg; } }
+/* 인덱스 옵션 '번쩍 회전 이징' = power3.easeOut 비교용 */
+:root[data-glow-spin-ease="p3out"] { --board-glow-flash-spin-easing: var(--mds-motion-power3-easeOut); }
+@keyframes boardGlowSpin { from { transform: rotate(180deg); } to { transform: rotate(360deg); } }
+
+/* 동작 줄이기: 움직임은 끄고 고정 배경만 바로 */
+@media (prefers-reduced-motion: reduce) {
+    .Screen.is-complete .BoardGlow-top,
+    .Screen.is-complete .BoardGlow-effect,
+    .Screen.is-complete .BoardGlow-spinner { animation: none; }
+    .BoardGlow-effect { display: none; }
+    .Screen.is-complete .BoardGlow-static { animation: none; opacity: 1; }
+}

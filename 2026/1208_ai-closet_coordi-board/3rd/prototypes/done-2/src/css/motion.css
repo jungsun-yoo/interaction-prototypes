@@ -1,0 +1,84 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 값(변수) 전부 · 이 파일만 고치면 시간 · 이징 · 색을 바꿀 수 있음
+   이징은 MDS 모션 토큰(../../src/common/mds-motion.css). MDS 에 없는 곡선만 값 그대로
+   1st Type 3 에서 로딩 · 첫 등장 · 글로우 값을 뺌 (2nd 는 추천이 끝난 뒤부터)
+   ════════════════════════════════════════════════════ */
+:root {
+    /* --mds-motion-power3-easeOut 은 공통 mds-motion.css */
+
+    /* 다른 추천 로딩 중 현재 아이템 위로 흐르는 쉬머 (3차 아이템 변경과 동일) */
+    --item-loading-light-duration: 1.5s;
+    --item-loading-light-easing: linear;
+    --item-loading-light-angle: 105deg;
+    --item-loading-light-opacity: 0.7;
+    --item-retry-auto-delay: 2s;   /* [다른 추천] 누르고 2초 뒤 새 아이템 자동 도착 · 바로 교체 (프로토타입 확인용 · 실서비스는 결과 도착 시점) */
+    /* 아이템 파형 (src/js/lift.js · iOS 사진 앱 '피사체 들어올리기' 참고) */
+    --lift-wave-duration: 800;   /* 스캔 물결 시간 ms (단위 없이): 새 아이템으로 바뀔 때 중앙에서 퍼짐 · 아이템 모두 동시 (power3.easeOut) */
+    --lift-wave-origin-y: 0.5;       /*    시작 높이 (아이템 위 0 ~ 아래 1) · 0.5 = 중앙 */
+    --lift-wave-wobble: 0.12;        /*    울렁임 정도 */
+    --lift-wave-line: 2.5;           /*    빛 선 두께(px) */
+    --lift-color-1: #E476FF;         /* 빛 번짐 색 (흰 심 주변) — 고리 둘레를 따라 1 → 2 → 1 로 섞임 */
+    --lift-color-2: #878FFF;
+    --lift-wave-fill: 0.28;          /* 물결 선 뒤 옅은 빛 진하기 */
+    /* 교체 때 쉬머: 같은 속도로 계속 흐르며 새 아이템 마스크 시간 동안 페이드아웃 */
+    --item-loading-light-out-duration: var(--item-swap-mask-duration);
+    --item-loading-light-out-easing: var(--mds-motion-ease);
+    /* 다른 추천 로딩 완료 때 새 아이템이 사선 마스크로 등장 */
+    --item-swap-mask-duration: 600ms;   /* 다른 추천 교체 (개발 공유 버전 26-0930 recommend-analysis 와 같음) */
+    --item-mask-angle: 105deg;
+    --item-mask-easing: var(--mds-motion-power1-easeInOut);
+    /* 교체될 기존 아이템은 마스크 없이 빠르게 페이드아웃합니다. */
+    --item-swap-fade-duration: 200ms;
+    --item-swap-fade-easing: var(--mds-motion-ease);
+
+    /* 보드 외곽 AIBorderGradient · 모션 (border.css · MDS 플레이북 ai-border-gradient 가이드 값) — 인덱스 옵션 '종류' */
+    --ai-border-width: 1px;
+    --ai-border-easing: linear;      /* 무한 반복 · 시계 방향 */
+    /*   강조형 (기본): #86BAFF → #E476FF → #878FFF → #E476FF → #86BAFF · 6s 한 바퀴 */
+    --ai-border-emphasis: #86BAFF 0deg, #E476FF 90deg, #878FFF 180deg, #E476FF 270deg, #86BAFF 360deg;   /* 색 멈춤점만 (회전 각도는 border.css 에서 붙임) */
+    --ai-border-emphasis-duration: 6s;
+    /*   기본형: #99ACFF → #E3BCFF → #99ACFF · 2s 한 바퀴 */
+    --ai-border-basic: #99ACFF 0deg, #E3BCFF 180deg, #99ACFF 360deg;
+    --ai-border-basic-duration: 2s;
+
+    /* 보드 바탕 (surface.css · 인덱스 옵션 '보드 배경') */
+    --board-surface-alpha: calc(var(--opt-t2-board-surface-opacity, 60) / 100);   /* 세 색 진하기 0.6 (플레이북 기본) · 인덱스 옵션 'AI 서페이스 진하기' (%) */
+    --board-surface-ai: linear-gradient(90deg, rgb(230 236 255 / var(--board-surface-alpha)) 0%, rgb(243 239 251 / var(--board-surface-alpha)) 51.92%, rgb(225 247 251 / var(--board-surface-alpha)) 100%);   /* AISurfaceGradient 기본형 (MDS 플레이북 · 흰 바탕 위) */
+    --board-dot-color: rgb(0 0 0 / 0.04);   /* 점 색: 바탕보다 4% 어둡게 → 흰 바탕에선 원래 #f5f5f5 와 같고, AI 서페이스 위에서도 같은 진하기로 보임 */
+    --board-dot-gap: var(--board-cloud-dot-gap);   /* 점 간격 19px · Type 2: 구름 도트와 같은 격자라 인덱스 옵션 '도트 간격' 하나로 같이 바뀜 */
+
+    /* 보드 상단 AI 글로우 (topglow.css · 인덱스 옵션 '상단 글로우') — 1st glow.css 루프 · 고정 배경 값 그대로 */
+    --glow-periwinkle: #99ACFF;
+    --glow-pink: #E476FF;
+    --glow-sky: #659EFF;
+    --glow-lavender: #E3BCFF;
+    --board-glow-loop-duration: 3s;            /* 루프 한 바퀴 (linear · 무한) */
+    --board-glow-loop-opacity: 0.5;
+    --board-glow-loop-h: 32px;                 /* 루프 보이는 높이 */
+    --board-glow-loop-box: 120px;              /* 루프 그라데이션 상자 높이 (원뿔 중심 = 상자 가운데) */
+    --board-glow-loop-mask: linear-gradient(to bottom, rgb(0 0 0 / .5) 0, rgb(0 0 0 / .31) calc(var(--board-glow-loop-h) * .1875), rgb(0 0 0 / .16) calc(var(--board-glow-loop-h) * .375), rgb(0 0 0 / .07) calc(var(--board-glow-loop-h) * .5625), rgb(0 0 0 / .02) calc(var(--board-glow-loop-h) * .75), transparent var(--board-glow-loop-h));   /* 6 · 12 · 18 · 24 · 32px */
+
+    /* 구름 도트 (clouddot.css · 인덱스 옵션 '구름 도트', Type 2) — AI 옷장 1st 이미지 생성 로딩 도트 구름 값 (영역 1.5배)
+       기본 회색 도트(surface.css)와 별개의 층 */
+    /* 도트 색: 도트마다 칠하지 않고, 보드 전체에 깐 그라디언트를 도트 모양으로 비춰 보임 · 인덱스 옵션 '도트 색' */
+    --board-cloud-dot-fill-ai: linear-gradient(135deg, #86baff 0%, #e476ff 50%, #878fff 100%);     /* AI 강조형 · 보더 강조형과 같은 세 색 (Type 1 빛 구체 색) */
+    --board-cloud-dot-fill-basic: linear-gradient(135deg, #99acff 0%, #e3bcff 50%, #99acff 100%);  /* AI 기본형 · 보더 기본형 두 색 */
+    --board-cloud-dot-fill-gray: linear-gradient(#cccccc, #cccccc);                                /* 원본 gray400 */
+    --board-cloud-dot-fill: var(--board-cloud-dot-fill-basic);   /* Type 2 기본 = AI 기본형 */
+    --board-cloud-dot-size: calc(var(--opt-board-cloud-dot-size, 2) * 1px);  /* 지름 · 옵션 '도트 크기' (기본 회색 도트와 같은 3px) */
+    --board-cloud-dot-gap: calc(var(--opt-board-cloud-dot-gap, 12) * 1px);   /* 중심 간격 · 옵션 '도트 간격' = 기본 회색 도트 19px (같은 격자) */
+    --board-cloud-dot-blur: calc(var(--opt-board-cloud-dot-blur, 0) * 1px);    /* 도트 블러 · 옵션 '도트 블러' (0 = 선명) */
+    --board-cloud-dot-opacity: calc(var(--opt-board-cloud-dot-opacity, 80) / 100);   /* 층 진하기 · 옵션 '도트 진하기' */
+    --board-cloud-dot-offset: 5px -6px;                                     /* 도트 무늬 시작 위치 = 기본 회색 도트 (surface.css) → 같은 자리에 겹침 */
+    --board-cloud-1-radius: 25%;                                            /* 구름 크기: 보드 대비 반지름 */
+    --board-cloud-2-radius: 40%;
+    --board-cloud-scale: var(--opt-board-cloud-size, 1);                    /* 두 구름 크기 배율 · 옵션 '구름 크기' */
+    --board-cloud-speed: var(--opt-board-cloud-speed, 0.7);                   /* 옵션 '구름 속도' (배) — 두 시간을 같은 비율로 나눔 */
+    --board-cloud-1-duration: calc(7s / var(--board-cloud-speed));
+    --board-cloud-2-duration: calc(9.5s / var(--board-cloud-speed));
+    --board-cloud-1-delay: calc(-0.78s / var(--board-cloud-speed));        /* 음수: 진행 중인 지점에서 시작 */
+    --board-cloud-2-delay: calc(-4.74s / var(--board-cloud-speed));
+    --board-cloud-easing: ease-in-out;                                      /* MDS 외 (원본과 같음) */
+    --board-cloud-solid-stop: 44%;                                          /* 진한 구간 */
+    --board-cloud-soft-stop: 72%;                                           /* 농도 절반 */
+}

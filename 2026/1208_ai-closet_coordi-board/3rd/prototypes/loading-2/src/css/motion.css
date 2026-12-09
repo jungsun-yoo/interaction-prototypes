@@ -1,0 +1,95 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 값(변수) 전부 · 이 파일만 고치면 시간 · 이징 · 색을 바꿀 수 있음
+   이징은 MDS 모션 토큰(../../src/common/mds-motion.css). MDS 에 없는 곡선만 값 그대로
+   1차(26-0930 recommend-analysis · 4차 공유본)와 같은 값
+   ════════════════════════════════════════════════════ */
+:root {
+    /* --mds-motion-power3-easeOut 은 공통 mds-motion.css */
+
+    /* 완료 전환 */
+    --loading-fade-duration: 100ms;
+    --loading-fade-easing: var(--mds-motion-ease);
+    
+    /* 완료 요소 페이드인 — 칩 · 핀 · 보드 버튼 · 추천 목록 (Type 1 과 같은 0.3s ease) */
+    --complete-fade-duration: 300ms;
+    --complete-fade-easing: var(--mds-motion-ease);
+
+    /* 추천 아이템 등장 & 빛효과 */
+    /* 상의 · 신발 첫 등장 = Type 1 과 같음: 사선 마스크(--item-reveal-mask-*) + 0.8 → 1 확대 + AI 컬러 쉬머 */
+    --item-reveal-mask-duration: 1000ms;   /* 사선 마스크 (각도 · 이징은 아래 --item-mask-* 와 같음) */
+    --item-reveal-scale-from: 0.8;
+    --item-reveal-scale-duration: 1200ms;   /* 마스크(1s)보다 길게 — 짧으면 가려진 동안 다 커져서 안 보임 */
+    --item-reveal-scale-easing: var(--mds-motion-power3-easeOut);
+    --item-reveal-light-duration: 1000ms;
+    --item-reveal-light-easing: ease-in-out;
+    --item-reveal-light-angle: 105deg;
+    --item-reveal-light-opacity: 0.15;
+    --item-reveal-light-ai: linear-gradient(var(--item-reveal-light-angle), transparent 30%,
+        var(--ai-effect-color-1) 40%, var(--ai-effect-color-2) 50%, var(--ai-effect-color-3) 60%, transparent 70%);
+    /* 다른 추천 로딩 중 현재 아이템 위로 흐르는 쉬머 (3차 아이템 변경과 동일) */
+    --item-loading-light-duration: 1.5s;
+    --item-loading-light-easing: linear;
+    --item-loading-light-angle: 105deg;
+    --item-loading-light-opacity: 0.7;
+    --item-retry-auto-delay: 2s;   /* [다른 추천] 누르고 2초 뒤 새 아이템 자동 도착 · 바로 교체 (프로토타입 확인용 · 실서비스는 결과 도착 시점) */
+    /* 교체 때 쉬머: 같은 속도로 계속 흐르며 새 아이템 마스크 시간 동안 페이드아웃 */
+    --item-loading-light-out-duration: var(--item-mask-duration);
+    --item-loading-light-out-easing: var(--mds-motion-ease);
+    /* 다른 추천 로딩 완료 시 새 아이템이 사선 마스크로 등장합니다 (3차 분석로딩_이미지와 동일) */
+    --item-mask-duration: 600ms;
+    --item-mask-angle: 105deg;
+    --item-mask-easing: var(--mds-motion-power1-easeInOut);
+    /* 교체될 기존 아이템은 마스크 없이 빠르게 페이드아웃합니다. */
+    --item-swap-fade-duration: 200ms;
+    --item-swap-fade-easing: var(--mds-motion-ease);
+
+    --board-blur: 10px;
+    --board-dim-opacity: 0.6;
+
+    /* 분석 중 이너글로우 */
+    --ai-effect-color-1: #86baff;
+    --ai-effect-color-2: #e476ff;
+    --ai-effect-color-3: #878fff;
+    --inner-glow-width: 6px;
+    --inner-glow-blur: 12px;
+    --inner-glow-opacity: 0.75;
+    --inner-glow-duration: 4s;
+
+    /* AI 아이콘 반복 시간 — 최신 정의 1.8s (29CM AI렌즈 · 무신사렌즈와 같음, 공통 컴포넌트 src/components/IconAILoading) */
+    --IconAILoading-time: 1.8s;
+
+    /* 로딩 메시지 & 빛 효과*/
+    --loading-msg-color: rgb(0 0 0 / 0.45);
+    --loading-msg-size: 13px;
+    --loading-msg-weight: 500;
+    --loading-msg-line-height: 18px;
+    --loading-msg-highlight-color: #fff;
+    --loading-msg-duration: 3s; /* 빛이 한 번 지나가는 시간 */
+    --loading-msg-angle: 90deg;
+    --loading-msg-width: 20%; /* 텍스트 전체 너비 기준 */
+
+
+    /* 추천 완료 점 배경 파형 (wave.js 가 읽음) — 보드 가운데에서 물결이 바깥으로 퍼지며 파형 도트가 AI 색으로 나타났다 사라짐
+       인덱스 옵션 '파형'으로 바꿔 볼 수 있음 (--opt-*) · 시간 값은 단위 없이 ms */
+    --wave-duration: var(--opt-wave-duration, 1500);   /* 물결 하나가 보드 끝까지 가는 시간 ms */
+    --wave-easing: var(--mds-motion-power1-easeOut);   /* 진행 (조금씩 느려지며 퍼짐) · 인덱스 옵션 '퍼지는 방식' 은 아래 :root[data-wave-ease] */
+    --wave-count: var(--opt-wave-count, 1);            /* 물결 수 */
+    --wave-gap: var(--opt-wave-gap, 350);              /* 물결 사이 간격 ms */
+    --wave-width: var(--opt-wave-width, 56);           /* 물결 띠 두께 px (가우시안 폭) */
+    /* 파형 도트 (배경 점과 별도 격자) — 인덱스 옵션 '파형 도트'로 바꿔 볼 수 있음 */
+    --wave-dot-gap: var(--opt-dot-gap, 8);     /* 파형 도트 간격 px (배경 점은 19 고정) */
+    --wave-dot-scale: var(--opt-dot-max, 1);   /* 물결 꼭대기에서 점 크기 배수 (기본 반지름 1.5px · 1 = 커지지 않음) */
+    --wave-dot-blur: var(--opt-dot-blur, 2);   /* 파형 도트 블러 px */
+    --wave-color-1: #99ACFF;          /* 각도에 따라 섞이는 AI 색 (글로우와 같은 팔레트) */
+    --wave-color-2: #E476FF;
+    --wave-color-3: #659EFF;
+    --wave-opacity: var(--opt-wave-opacity, 0.7);   /* 물결 꼭대기 점 불투명도 */
+}
+
+/* 퍼지는 방식 (인덱스 옵션 wave-ease) — 기본 power1.easeOut */
+:root[data-wave-ease="linear"] { --wave-easing: var(--mds-motion-linear); }
+:root[data-wave-ease="p2out"] { --wave-easing: var(--mds-motion-power2-easeOut); }
+:root[data-wave-ease="p3out"] { --wave-easing: var(--mds-motion-power3-easeOut); }
+:root[data-wave-ease="p1inout"] { --wave-easing: var(--mds-motion-power1-easeInOut); }
+:root[data-wave-ease="p2inout"] { --wave-easing: var(--mds-motion-power2-easeInOut); }
+:root[data-wave-ease="p3inout"] { --wave-easing: var(--mds-motion-power3-easeInOut); }

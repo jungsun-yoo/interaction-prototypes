@@ -1,0 +1,50 @@
+/* ════════════════════════════════════════════════════
+   reveal.css — 2장 추천 완료 전환: 추천 아이템(.is-recommend · 상의 · 신발 또는 하의 · 신발)은 사선 마스크 + 확대 + 쉬머(AI 컬러)로 등장 · 추천 목록 페이드인
+   마스크 등장은 다른 추천 교체와 같은 방식 (src/js/index.js revealWithMask · 값은 motion.css --item-mask-*)
+   로딩 레이어 사라짐은 loading.css
+   ════════════════════════════════════════════════════ */
+.Screen.is-complete .Item.is-recommend {
+    animation: ItemScale var(--item-reveal-scale-duration) var(--item-reveal-scale-easing) both;
+}
+.Top { --item-silhouette: url('../img/board/top.webp'); }
+.Shoes { --item-silhouette: url('../img/board/shoes.webp'); }
+.Pants { --item-silhouette: url('../img/board/pants.webp'); }
+/* 아이템 모양 빛 레이어 — 첫 등장 쉬머(아래) · 다른 추천 중 쉬머(retry.css) */
+.Item::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: 100% 0 / 300% 100% no-repeat;
+    -webkit-mask: var(--item-silhouette) center / contain no-repeat;
+    mask: var(--item-silhouette) center / contain no-repeat;
+}
+/* 첫 등장 쉬머: 색은 인덱스 옵션 '쉬머 색' (AI 컬러 기본 · 흰색 · 없음) */
+.Item::after { background-image: var(--item-reveal-light-ai); }
+:root[data-item-shimmer="white"] .Item::after { background-image: var(--item-reveal-light-white); }
+/* 아이템 파형: 첫 등장 쉬머 대신 아이템 인식 효과(src/js/lift.js · 캔버스 .ItemLift) — 다른 추천 중 쉬머(retry.css)는 그대로 */
+.Item .ItemLift {
+    position: absolute;
+    inset: -16px;   /* lift.js PAD 와 같게 */
+    width: calc(100% + 32px);
+    height: calc(100% + 32px);
+    pointer-events: none;
+}
+:root[data-item-shimmer="none"] .Screen.is-complete:not(.is-item-loading) .Item.is-recommend::after { animation: none; }   /* 다른 추천 중 쉬머(retry.css)는 그대로 */
+.Screen.is-complete .CompleteOnly,
+.Screen.is-complete .Item:not(.is-recommend) {   /* 로딩 완료 때 나타나는 요소 (칩 · 핀 · 보드 버튼 · 추천 목록 · 3rd: 고정 아이템 팬츠도) 페이드인 0.3s ease */
+    animation: ItemOpacity var(--item-reveal-opacity-duration) var(--item-reveal-opacity-easing) both;
+}
+@keyframes ItemOpacity { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ItemLight {
+    0% { background-position: 100% 0; opacity: var(--item-reveal-light-opacity); }
+    99.99% { opacity: var(--item-reveal-light-opacity); }
+    100% { background-position: 0% 0; opacity: 0; }
+}
+@keyframes ItemScale { from { transform: scale(var(--item-reveal-scale-from)); } to { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen .Item, .Screen .Item::after,
+    .Screen .CompleteOnly { animation: none; }
+}

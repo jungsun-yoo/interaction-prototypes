@@ -1,0 +1,86 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 값(변수) 전부 · 이 파일만 고치면 시간 · 이징 · 색을 바꿀 수 있음
+   이징은 MDS 모션 토큰(../../src/common/mds-motion.css). MDS 에 없는 곡선만 값 그대로
+   1st Type 3 에서 로딩 · 첫 등장 · 글로우 값을 뺌 (2nd 는 추천이 끝난 뒤부터)
+   ════════════════════════════════════════════════════ */
+:root {
+    /* --mds-motion-power3-easeOut 은 공통 mds-motion.css */
+
+    /* 다른 추천 로딩 중 현재 아이템 위로 흐르는 쉬머 (3차 아이템 변경과 동일) */
+    --item-loading-light-duration: 1.5s;
+    --item-loading-light-easing: linear;
+    --item-loading-light-angle: 105deg;
+    --item-loading-light-opacity: 0.7;
+    --item-retry-auto-delay: 2s;   /* [다른 추천] 누르고 2초 뒤 새 아이템 자동 도착 · 바로 교체 (프로토타입 확인용 · 실서비스는 결과 도착 시점) */
+    /* 아이템 파형 (src/js/lift.js · iOS 사진 앱 '피사체 들어올리기' 참고) */
+    --lift-wave-duration: 800;   /* 스캔 물결 시간 ms (단위 없이): 새 아이템으로 바뀔 때 중앙에서 퍼짐 · 아이템 모두 동시 (power3.easeOut) */
+    --lift-wave-origin-y: 0.5;       /*    시작 높이 (아이템 위 0 ~ 아래 1) · 0.5 = 중앙 */
+    --lift-wave-wobble: 0.12;        /*    울렁임 정도 */
+    --lift-wave-line: 2.5;           /*    빛 선 두께(px) */
+    --lift-color-1: #E476FF;         /* 빛 번짐 색 (흰 심 주변) — 고리 둘레를 따라 1 → 2 → 1 로 섞임 */
+    --lift-color-2: #878FFF;
+    --lift-wave-fill: 0.28;          /* 물결 선 뒤 옅은 빛 진하기 */
+    /* 교체 때 쉬머: 같은 속도로 계속 흐르며 새 아이템 마스크 시간 동안 페이드아웃 */
+    --item-loading-light-out-duration: var(--item-swap-mask-duration);
+    --item-loading-light-out-easing: var(--mds-motion-ease);
+    /* 다른 추천 로딩 완료 때 새 아이템이 사선 마스크로 등장 */
+    --item-swap-mask-duration: 600ms;   /* 다른 추천 교체 (개발 공유 버전 26-0930 recommend-analysis 와 같음) */
+    --item-mask-angle: 105deg;
+    --item-mask-easing: var(--mds-motion-power1-easeInOut);
+    /* 교체될 기존 아이템은 마스크 없이 빠르게 페이드아웃합니다. */
+    --item-swap-fade-duration: 200ms;
+    --item-swap-fade-easing: var(--mds-motion-ease);
+
+    /* 보드 외곽 AIBorderGradient · 모션 (border.css · MDS 플레이북 ai-border-gradient 가이드 값) — 인덱스 옵션 '종류' */
+    --ai-border-width: 1px;
+    --ai-border-easing: linear;      /* 무한 반복 · 시계 방향 */
+    /*   강조형 (기본): #86BAFF → #E476FF → #878FFF → #E476FF → #86BAFF · 6s 한 바퀴 */
+    --ai-border-emphasis: #86BAFF 0deg, #E476FF 90deg, #878FFF 180deg, #E476FF 270deg, #86BAFF 360deg;   /* 색 멈춤점만 (회전 각도는 border.css 에서 붙임) */
+    --ai-border-emphasis-duration: 6s;
+    /*   기본형: #99ACFF → #E3BCFF → #99ACFF · 2s 한 바퀴 */
+    --ai-border-basic: #99ACFF 0deg, #E3BCFF 180deg, #99ACFF 360deg;
+    --ai-border-basic-duration: 2s;
+
+    /* 보드 바탕 (surface.css · 인덱스 옵션 '보드 배경') */
+    --board-surface-alpha: calc(var(--opt-board-surface-opacity, 30) / 100);   /* 세 색 진하기 0.6 (플레이북 기본) · 인덱스 옵션 'AI 서페이스 진하기' (%) */
+    --board-surface-ai: linear-gradient(90deg, rgb(230 236 255 / var(--board-surface-alpha)) 0%, rgb(243 239 251 / var(--board-surface-alpha)) 51.92%, rgb(225 247 251 / var(--board-surface-alpha)) 100%);   /* AISurfaceGradient 기본형 (MDS 플레이북 · 흰 바탕 위) */
+    --board-dot-color: rgb(0 0 0 / 0.04);   /* 점 색: 바탕보다 4% 어둡게 → 흰 바탕에선 원래 #f5f5f5 와 같고, AI 서페이스 위에서도 같은 진하기로 보임 */
+    --board-dot-gap: 19px;           /* 점 간격 */
+
+    /* 빛 구체 (orb.css · 인덱스 옵션 '빛 구체') — 무신사 렌즈 AI 사진 분석 확정 값(values.css 4 · 4-2)을 보드 크기에 맞춤
+       렌즈 사진 375×562 → 보드 375×450: 가로 범위 그대로, 세로 범위 · 지름은 보드 높이에 맞춰 줄임 */
+    --board-orb-size: calc(var(--opt-board-orb-size, 450) * 1px);   /* 지름 (렌즈 560) · 인덱스 옵션 '크기' */
+    --board-orb-opacity: calc(var(--opt-board-orb-opacity, 15) / 100);   /* 층 전체 진하기 0.4 · 인덱스 옵션 '진하기' (%) */
+    --board-orb-blur: 30px;          /* 흐림 */
+    /*   그라데이션: 색마다 색상 · 위치 · 진하기 (위치는 반지름 기준 0% 가운데 ~ 100% 원 끝) */
+    --board-orb-color-1: #86baff;
+    --board-orb-pos-1: 15%;
+    --board-orb-stop-1: 0.5;
+    --board-orb-color-2: #e476ff;
+    --board-orb-pos-2: 45%;
+    --board-orb-stop-2: 0.5;
+    --board-orb-color-3: #878fff;
+    --board-orb-pos-3: 85%;          /* 여기서부터 마지막 페이드 */
+    --board-orb-stop-3: 0.5;
+    --board-orb-end: 90%;            /* 여기까지 투명해짐 */
+    /*   움직임: 가로 · 세로 따로 왕복 (한 방향 시간) */
+    --board-orb-speed: var(--opt-board-orb-speed, 1);   /* 인덱스 옵션 '속도' (배) — 두 시간을 같은 비율로 나눔 */
+    --board-orb-x-duration: calc(2s / var(--board-orb-speed));
+    --board-orb-y-duration: calc(3s / var(--board-orb-speed));
+    --board-orb-easing: var(--mds-motion-power1-easeInOut);   /* mds.motion.power1.easeInOut */
+    --board-orb-x-from: 16%;         /* 가로 범위: 보드 너비 기준 (60 ~ 315 / 375) */
+    --board-orb-x-to: 84%;
+    --board-orb-y-from: 13.333%;     /* 세로 범위: 보드 높이 기준 (60 ~ 390 / 450, 렌즈 60 ~ 502 / 562) */
+    --board-orb-y-to: 86.667%;
+
+    /* 보드 상단 AI 글로우 (topglow.css · 인덱스 옵션 '상단 글로우') — 1st glow.css 루프 · 고정 배경 값 그대로 */
+    --glow-periwinkle: #99ACFF;
+    --glow-pink: #E476FF;
+    --glow-sky: #659EFF;
+    --glow-lavender: #E3BCFF;
+    --board-glow-loop-duration: 3s;            /* 루프 한 바퀴 (linear · 무한) */
+    --board-glow-loop-opacity: 0.5;
+    --board-glow-loop-h: 32px;                 /* 루프 보이는 높이 */
+    --board-glow-loop-box: 120px;              /* 루프 그라데이션 상자 높이 (원뿔 중심 = 상자 가운데) */
+    --board-glow-loop-mask: linear-gradient(to bottom, rgb(0 0 0 / .5) 0, rgb(0 0 0 / .31) calc(var(--board-glow-loop-h) * .1875), rgb(0 0 0 / .16) calc(var(--board-glow-loop-h) * .375), rgb(0 0 0 / .07) calc(var(--board-glow-loop-h) * .5625), rgb(0 0 0 / .02) calc(var(--board-glow-loop-h) * .75), transparent var(--board-glow-loop-h));   /* 6 · 12 · 18 · 24 · 32px */
+}

@@ -1,0 +1,17 @@
+/* ════════════════════════════════════════════════════
+   surface.css — 보드 바탕 (인덱스 옵션 '보드 배경')
+     바탕색 data-board-bg : white 흰색(기본) · ai AISurfaceGradient 기본형 (MDS 플레이북 showroom/ai/aiColor.ts SURFACE, white 바탕 위)
+     도트   data-board-dot : on 점 배경(기본 · layout.css 와 같은 19px 격자) · off 점 없음
+   값은 motion.css --board-surface-* · --board-dot-*
+   ════════════════════════════════════════════════════ */
+.Board {
+    --board-dots: radial-gradient(circle, var(--board-dot-color) 1.5px, transparent 1.6px);
+    --board-surface: linear-gradient(transparent, transparent);
+    background-color: #fff;
+    background-image: var(--board-dots), var(--board-surface);
+    background-size: var(--board-dot-gap) var(--board-dot-gap), 100% 100%;
+    background-position: 5px -6px, 0 0;
+    background-repeat: repeat, no-repeat;
+}
+:root[data-board-bg="ai"] .Board { --board-surface: var(--board-surface-ai); }
+:root[data-board-dot="off"] .Board { --board-dots: linear-gradient(transparent, transparent); }
