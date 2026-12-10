@@ -1,0 +1,38 @@
+/* ════════════════════════════════════════════════════
+   reveal.css — 2. 로딩 완료: 추천 아이템(상의 · 신발)은 사선 마스크(index.js revealItems) + 확대 + AI 컬러 빛 · 팬츠 · 칩 · 핀 · 버튼은 페이드인
+   로딩 레이어 사라짐은 loading.css · 파형은 wave.js · 도트 등장은 surface.css · clouddot.css
+   ════════════════════════════════════════════════════ */
+.Screen.is-complete .Top, .Screen.is-complete .Shoes {
+    animation: ItemScale var(--item-reveal-scale-duration) var(--item-reveal-scale-easing) both;
+}
+.Top { --item-silhouette: url('../img/canvas/top.webp'); }
+.Shoes { --item-silhouette: url('../img/canvas/shoes.webp'); }
+.Top::after, .Shoes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: var(--item-reveal-light-ai) 100% 0 / 300% 100% no-repeat;   /* 첫 등장 빛: AI 컬러 */
+    -webkit-mask: var(--item-silhouette) center / contain no-repeat;
+    mask: var(--item-silhouette) center / contain no-repeat;
+}
+.Screen.is-complete .Top::after, .Screen.is-complete .Shoes::after {
+    animation: ItemLight var(--item-reveal-light-duration) var(--item-reveal-light-easing) both;
+}
+.Screen.is-complete .CompleteOnly:not(.Item),
+.Screen.is-complete .Item:not(.CompleteOnly) {   /* 로딩 완료 때 나타나는 요소 (칩 · 핀 · 하단 버튼 · 고정 아이템 팬츠) 페이드인 · 상의 · 신발은 위 확대 등장 */
+    animation: ItemOpacity var(--complete-fade-duration) var(--complete-fade-easing) both;
+}
+@keyframes ItemOpacity { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ItemScale { from { transform: scale(var(--item-reveal-scale-from)); } to { transform: scale(1); } }
+@keyframes ItemLight {   /* retry.css ItemSwapLight 와 같은 내용 — 고치면 같이 (이름이 다른 건 파형 재생바가 첫 등장 빛만 멈추게) */
+    0% { background-position: 100% 0; opacity: var(--item-reveal-light-opacity); }
+    99.99% { opacity: var(--item-reveal-light-opacity); }
+    100% { background-position: 0% 0; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen .Top, .Screen .Shoes, .Screen .Top::after, .Screen .Shoes::after,
+    .Screen .CompleteOnly { animation: none; }
+}

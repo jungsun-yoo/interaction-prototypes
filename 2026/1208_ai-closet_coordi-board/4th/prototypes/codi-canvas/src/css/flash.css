@@ -1,0 +1,14 @@
+/* ════════════════════════════════════════════════════
+   flash.css — 2. 로딩 완료: 섬광 글로우 1회. 공통 컴포넌트 AIFlashGlow(../src/components/AIFlashGlow)에 캔버스 값만 넘김
+   컴포넌트가 모양 · 회전 · 기기 너비 대응을 맡음 · 재생은 index.js 가 로딩 완료 때 .is-playing (다른 추천에는 없음)
+   겹치는 순서: 파형 위 · 위아래 글로우 아래 (칩 · 아이템 · 버튼 뒤)
+   값은 motion.css --codi-canvas-flash-*
+   ════════════════════════════════════════════════════ */
+.ai-flash-glow.CodiCanvas-flash {
+    --ai-flash-glow-in-duration: var(--codi-canvas-flash-in-duration);
+    --ai-flash-glow-spin-duration: var(--codi-canvas-flash-spin-duration);
+    --ai-flash-glow-out-duration: var(--codi-canvas-flash-out-duration);
+    --ai-flash-glow-easing: var(--codi-canvas-flash-easing);
+    --ai-flash-glow-opacity: var(--codi-canvas-flash-opacity);
+    --ai-flash-glow-radius: 12px;   /* 캔버스 모서리 — layout.css .CodiCanvas 와 같게 */
+}

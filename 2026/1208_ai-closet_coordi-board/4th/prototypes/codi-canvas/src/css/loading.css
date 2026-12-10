@@ -1,0 +1,78 @@
+/* ════════════════════════════════════════════════════
+   loading.css — 1. 분석 중 로딩: 캔버스 위 로딩 레이어(.AILoading = AI 아이콘 + 로딩 문구)
+   분석 중 캔버스에는 흰 바탕과 이 레이어만 보임 (서페이스 · 글로우는 로딩 완료 때 등장)
+   ════════════════════════════════════════════════════ */
+
+/* 중요: 분석 중엔 아이템(고정 아이템 팬츠 포함) · 칩 · 핀 · 하단 버튼을 아예 숨김 (display: none · 블러 · 투명도로 가리지 않음)
+   로딩 완료 때 팬츠 · 칩 · 핀 · 버튼은 페이드인, 상의 · 신발은 사선 마스크 등장 (reveal.css) */
+.Screen:not(.is-complete) .CompleteOnly,
+.Screen:not(.is-complete) .Item,
+.AILoading[hidden] { display: none; }
+
+.AILoading {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    overflow: hidden;
+}
+
+/* ── 로딩 문구 (AI 아이콘 + 문구) ──────────────────────── */
+
+/* AI 아이콘 모션은 공통 컴포넌트 ../../src/components/IconAILoading/img-css (1.8s) */
+.IconAIContainer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 16px;
+}
+
+.IconAI {
+    position: relative;
+    z-index: 2;
+    width: 32px;
+    height: 32px;
+    flex: none;
+}
+
+.LoadingMsg { position: relative; z-index: 1; text-align: center; }
+.LoadingMsg p { margin: 0; }
+.LoadingMsg p {
+    position: relative;
+    color: var(--loading-msg-color);
+    font-size: var(--loading-msg-size);
+    font-weight: var(--loading-msg-weight);
+    line-height: var(--loading-msg-line-height);
+}
+.LoadingMsg p[data-text]::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    background-image: linear-gradient(var(--loading-msg-angle), transparent 0%, var(--loading-msg-highlight-color) 50%, transparent 100%);
+    background-size: var(--loading-msg-width) 100%;
+    background-repeat: no-repeat;
+    background-position: -100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: LoadingMsgShimmer var(--loading-msg-duration) linear infinite;
+}
+
+@keyframes LoadingMsgShimmer {
+    from { background-position: -100% 0; }
+    to { background-position: 200% 0; }
+}
+
+/* ── 로딩 완료 때 사라짐: 로딩 레이어 페이드아웃 후 숨김 (index.js 가 hidden) ── */
+.AILoading { transition: opacity var(--loading-fade-duration) var(--loading-fade-easing); }
+.Screen.is-complete .AILoading { opacity: 0; pointer-events: none; }
+.Screen.is-resetting .AILoading { transition: none; }   /* 다시 재생: 바로 처음 모습 */
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen .AILoading { transition: none; }
+    .Screen .LoadingMsg p[data-text]::after { animation: none; }
+}

@@ -1,0 +1,39 @@
+/* ════════════════════════════════════════════════════
+   retry.css — 3. 다른 추천: 캔버스 [추천] 탭 → 상의 · 신발 흰 쉬머 반복 → 새 아이템 사선 마스크 + AI 컬러 빛으로 교체
+   마스크 경계 계산 · 교체 순서는 src/js/index.js (startItemLoading · completeItemLoading · swapItemImage) · 값은 motion.css --item-loading-light-* · --item-swap-*
+   ════════════════════════════════════════════════════ */
+/* 교체 (.is-mask-swap): 새 이미지(.ItemSwapImage)는 기존 이미지 위에 겹쳐 사선 마스크로 등장, 등장 빛(reveal.css)은 끔 */
+.Screen.is-complete .Top.is-mask-swap::after,
+.Screen.is-complete .Shoes.is-mask-swap::after { animation: none; }
+.Top .ItemSwapImage, .Shoes .ItemSwapImage { position: absolute; inset: 0; }
+/* 새 아이템 위 AI 컬러 빛: 첫 등장과 같은 빛을 0.6s 로 (index.js playSwapLight 가 잠깐 붙였다 뗌 · 모양은 새 이미지 실루엣) */
+.ItemSwapLight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--item-reveal-light-ai) 100% 0 / 300% 100% no-repeat;
+    -webkit-mask: var(--item-silhouette) center / contain no-repeat;
+    mask: var(--item-silhouette) center / contain no-repeat;
+    animation: ItemSwapLight var(--item-swap-light-duration) var(--item-reveal-light-easing) both;
+}
+@keyframes ItemSwapLight {   /* reveal.css ItemLight 와 같음 (이름만 따로 — 파형 재생바가 첫 등장만 멈추게) */
+    0% { background-position: 100% 0; opacity: var(--item-reveal-light-opacity); }
+    99.99% { opacity: var(--item-reveal-light-opacity); }
+    100% { background-position: 0% 0; opacity: 0; }
+}
+
+/* 다른 추천 중 (.is-item-loading): 흰 쉬머 반복 */
+.Screen.is-complete.is-item-loading .Top::after,
+.Screen.is-complete.is-item-loading .Shoes::after {
+    background-image: linear-gradient(var(--item-loading-light-angle), transparent 33.333%, #fff 50%, transparent 66.667%);
+    animation: ItemLoadingLight var(--item-loading-light-duration) var(--item-loading-light-easing) infinite both;
+}
+@keyframes ItemLoadingLight {
+    from { background-position: 100% 0; opacity: var(--item-loading-light-opacity); }
+    to { background-position: 0% 0; opacity: var(--item-loading-light-opacity); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen.is-complete.is-item-loading .Top::after,
+    .Screen.is-complete.is-item-loading .Shoes::after { animation: none; }
+}

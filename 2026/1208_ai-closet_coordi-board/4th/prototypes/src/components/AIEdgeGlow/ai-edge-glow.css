@@ -1,0 +1,138 @@
+/* ════════════════════════════════════════════════════
+   AIEdgeGlow — 지면 위 · 아래 가장자리 AI 글로우 (컴포넌트)
+   값 출처: AI 옷장 26-1207 코디 조합 1st glow.css (루프 그라디언트 + 고정 배경) → 4th 에서 너비 대응 · 모바일 대응 구조로 정리
+
+   구조
+     .ai-edge-glow[data-edge="top|bottom"]   가장자리 상자 (지면 위쪽 또는 아래쪽에 붙음 · 아래는 위를 뒤집음)
+       .ai-edge-glow-loop                    루프: 가장자리 높이만큼만 보이게 마스크
+         .ai-edge-glow-spin                  원뿔 그라디언트 정사각형 → transform 회전 (GPU)
+       .ai-edge-glow-static                  고정 배경: 사다리꼴 블러 (너비에 비례)
+         .ai-edge-glow-static-blur > .ai-edge-glow-static-shape
+
+   너비 대응
+     - 회전: @property 각도 대신 transform: rotate → 모바일(iPhone 사파리)에서도 멈추지 않고 매 프레임 다시 그리지 않음
+     - 가로 늘이기: 지면이 기준 비율(--ai-edge-glow-ref-aspect, 폰 캔버스 343 × 120)보다 가로로 길면 회전하는 원뿔을 그만큼 scaleX
+       → 넓은 지면에서도 폰과 같은 색 흐름 (늘이지 않으면 양 끝은 색이 고이고 가운데만 빨리 지나감)
+     - 배율 · 회전 상자 크기는 ai-edge-glow.js 가 지면 크기가 바뀔 때만 계산 (ResizeObserver, 매 프레임 아님)
+       JS 가 없으면 늘이기 없이 상자 대각선을 덮는 크기(100cqw + 100cqh)로 돎
+     - 고정 배경: 좌상단에 시안 그대로 고정 (360 × 48 · 너비가 바뀌어도 크기 · 자리 그대로, 늘이지 않음)
+
+   조절 값 (컴포넌트나 조상에 CSS 변수로)
+     --ai-edge-glow-height        루프가 보이는 높이 (48px)
+     --ai-edge-glow-opacity       글로우 전체 진하기 (0.5) — 루프 + 고정 배경
+     --ai-edge-glow-loop-opacity  루프만 진하기 (0.5)
+     --ai-edge-glow-duration      루프 한 바퀴 (3s · linear · 무한)
+     --ai-edge-glow-radius        지면 모서리 (12px)
+     --ai-edge-glow-color-1 ~ 4   원뿔 색 4개 (0° · 90° · 180° · 270°)
+     --ai-edge-glow-fit           stretch(기본) | none — 가로 늘이기 끄기
+     --ai-edge-glow-ref-aspect    가로 늘이기 기준 비율 (343 / 120)
+   JS 가 넣는 값 (직접 적지 않음): --ai-edge-glow-stretch · --ai-edge-glow-spin-size
+   ════════════════════════════════════════════════════ */
+.ai-edge-glow {
+    --ai-edge-glow-height: 48px;
+    --ai-edge-glow-opacity: 0.5;
+    --ai-edge-glow-loop-opacity: 0.5;
+    --ai-edge-glow-duration: 3s;
+    --ai-edge-glow-radius: 12px;
+    --ai-edge-glow-color-1: #99ACFF;   /* periwinkle */
+    --ai-edge-glow-color-2: #E476FF;   /* pink */
+    --ai-edge-glow-color-3: #659EFF;   /* sky */
+    --ai-edge-glow-color-4: #E3BCFF;   /* lavender */
+    --ai-edge-glow-fit: stretch;
+    --ai-edge-glow-ref-aspect: 2.8583;   /* 343 / 120 */
+
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: max(120px, calc(var(--ai-edge-glow-height) * 2));   /* 원뿔 중심 = 상자 가운데 · 높이를 60px 넘게 올려도 잘리지 않게 2배 */
+    overflow: hidden;
+    border-radius: var(--ai-edge-glow-radius) var(--ai-edge-glow-radius) 0 0;
+    clip-path: inset(0 round var(--ai-edge-glow-radius) var(--ai-edge-glow-radius) 0 0);   /* iOS 사파리: 둥근 모서리 + overflow hidden 이 블러 · 회전 자식을 못 잘라 새어 나옴 → 한 번 더 자름 */
+    isolation: isolate;     /* 안쪽 루프 · 고정 배경의 z-index 를 이 상자 안에 가둠 → 지면 위 다른 요소(칩 · 버튼 등) 순서를 건드리지 않음 */
+    container-type: size;   /* JS 없을 때 회전 상자 크기(cqw · cqh) 기준 */
+    pointer-events: none;
+    opacity: var(--ai-edge-glow-opacity);
+}
+.ai-edge-glow[data-edge="bottom"] {
+    top: auto;
+    bottom: 0;
+    transform: scaleY(-1);   /* 위 글로우를 그대로 뒤집음 (모서리 · 마스크 · 고정 배경도 같이) */
+}
+
+/* ── 루프 ── */
+.ai-edge-glow-loop {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    opacity: var(--ai-edge-glow-loop-opacity);
+    /* 가장자리 높이만 보이게 (h 기준 0 · 6 · 12 · 18 · 24 · 32 / 32) */
+    --ai-edge-glow-mask: linear-gradient(to bottom,
+        rgb(0 0 0 / .5) 0,
+        rgb(0 0 0 / .31) calc(var(--ai-edge-glow-height) * .1875),
+        rgb(0 0 0 / .16) calc(var(--ai-edge-glow-height) * .375),
+        rgb(0 0 0 / .07) calc(var(--ai-edge-glow-height) * .5625),
+        rgb(0 0 0 / .02) calc(var(--ai-edge-glow-height) * .75),
+        transparent var(--ai-edge-glow-height));
+    -webkit-mask-image: var(--ai-edge-glow-mask);
+    mask-image: var(--ai-edge-glow-mask);
+}
+.ai-edge-glow-spin {
+    --size: var(--ai-edge-glow-spin-size, calc(100cqw + 100cqh));   /* 늘이기 전 상자 대각선보다 큰 정사각형 → 돌아도 빈 모서리 없음 */
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    background: conic-gradient(from 0deg at 50% 50%,
+        var(--ai-edge-glow-color-1) 0deg,
+        var(--ai-edge-glow-color-2) 90deg,
+        var(--ai-edge-glow-color-3) 180deg,
+        var(--ai-edge-glow-color-4) 270deg,
+        var(--ai-edge-glow-color-1) 360deg);
+    animation: ai-edge-glow-spin var(--ai-edge-glow-duration) linear infinite;
+}
+/* scaleX 를 rotate 바깥(앞)에 → 돌아가는 원뿔을 타원으로 늘림 · 둘 다 transform 이라 GPU */
+@keyframes ai-edge-glow-spin {
+    from { transform: scaleX(var(--ai-edge-glow-stretch, 1)) rotate(0deg); }
+    to   { transform: scaleX(var(--ai-edge-glow-stretch, 1)) rotate(360deg); }
+}
+
+/* ── 고정 배경 (좌상단 사다리꼴 블러 · 시안 SVG 를 CSS 로, iOS 사파리 SVG 블러 미지원) ──
+   시안 그대로 고정: 360 × 48 상자 안에 경로 M-74 -14 H341 L323.214 3.519 L136.464 24 L-36.65 6.727 Z (415 × 38) · 블러 12.5
+   지면 너비가 바뀌어도 크기 · 자리 그대로 (늘이지 않음) */
+.ai-edge-glow-static {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    width: 360px;
+    height: 48px;
+    overflow: hidden;   /* 원본 SVG clipPath (360 × 48) */
+}
+/* 블러는 바깥(filter), 모양 자르기는 안쪽(clip-path) — 한 요소에 두면 블러한 뒤 잘려서 가장자리가 날카로워짐 */
+.ai-edge-glow-static-blur {
+    position: absolute;
+    inset: 0;
+    filter: blur(12.5px);
+}
+/* 원본 경로를 상자(415 × 38)를 (-74, -14) 에 두고 상자 기준 좌표로 */
+.ai-edge-glow-static-shape {
+    position: absolute;
+    left: -74px;
+    top: -14px;
+    width: 415px;
+    height: 38px;
+    clip-path: polygon(0 0, 415px 0, 397.214px 17.519px, 210.464px 38px, 37.35px 20.727px);
+    background: linear-gradient(to left,
+        rgb(194 218 255 / .57) 40.3px,
+        rgb(204 194 255 / .5) 256.2px,
+        #C2DAFF 323.7px);
+}
+
+/* 동작 줄이기: 루프 회전 멈춤 (색은 그대로) */
+@media (prefers-reduced-motion: reduce) {
+    .ai-edge-glow-spin { animation: none; }
+}

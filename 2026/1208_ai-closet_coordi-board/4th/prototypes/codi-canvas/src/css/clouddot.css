@@ -1,0 +1,98 @@
+/* ════════════════════════════════════════════════════
+   clouddot.css — 구름 도트: 고정된 AI 색 도트 무늬 위로 구름 마스크 2개가 떠다니며, 지나가는 곳에서만 도트가 보임
+   분석 중엔 숨김 → 로딩 완료 0.3s 뒤 회색 도트와 같이 2s 페이드인 (surface.css CanvasDotsIn) · 다른 추천 중에도 계속 흐름
+   두 구름은 도트 등장과 같이(0.3s 뒤 · 2s · mds.motion.ease) 캔버스 가운데에서 출발해 원래 경로로 합류 (CanvasCloudStart)
+   격자는 회색 도트와 같은 자리 (간격 12 · 시작 5px -6px) · 도트 색은 캔버스 전체 그라디언트 한 장을 도트 모양으로 비춘 것
+   원본: AI 옷장 1st 이미지 생성 로딩의 도트 구름 (26-0930 img-generation src/css/loading.css ①, 250 × 300 → 캔버스 1.5배 · 위치 · 크기는 %)
+   값은 motion.css --codi-canvas-cloud-* · --codi-canvas-dots-in-*
+   ════════════════════════════════════════════════════ */
+
+/* 구름 좌표 · 크기 · 농도를 연속 보간 (도트 무늬 자체는 움직이지 않음) */
+@property --cloud-1-x { syntax: "<percentage>"; inherits: false; initial-value: 20%; }
+@property --cloud-1-y { syntax: "<percentage>"; inherits: false; initial-value: 22%; }
+@property --cloud-1-sx { syntax: "<number>"; inherits: false; initial-value: 1.1; }
+@property --cloud-1-sy { syntax: "<number>"; inherits: false; initial-value: 0.85; }
+@property --cloud-1-alpha { syntax: "<number>"; inherits: false; initial-value: 0.9; }
+@property --cloud-2-x { syntax: "<percentage>"; inherits: false; initial-value: 79%; }
+@property --cloud-2-y { syntax: "<percentage>"; inherits: false; initial-value: 76%; }
+@property --cloud-2-sx { syntax: "<number>"; inherits: false; initial-value: 0.85; }
+@property --cloud-2-sy { syntax: "<number>"; inherits: false; initial-value: 1.2; }
+@property --cloud-2-alpha { syntax: "<number>"; inherits: false; initial-value: 0.65; }
+/* 출발 보정: 경로 위치에 더하는 값 · 처음 한 번만 (가운데 − 경로 시작 위치) → 0 (CanvasCloudStart) */
+@property --cloud-1-ox { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --cloud-1-oy { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --cloud-2-ox { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+@property --cloud-2-oy { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+
+.CodiCanvas-cloud {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: var(--codi-canvas-cloud-dot-opacity);
+    /* 구름 마스크 (이 층) × 도트 마스크 (안쪽 .CodiCanvas-cloudFill) → 구름이 지나가는 곳의 도트만 보임
+       두 마스크를 더해서 겹치는 곳도 자연스럽게 */
+    --cloud-masks:
+        radial-gradient(ellipse calc(var(--codi-canvas-cloud-1-radius) * var(--cloud-1-sx)) calc(var(--codi-canvas-cloud-1-radius) * var(--cloud-1-sy)) at calc(var(--cloud-1-x) + var(--cloud-1-ox)) calc(var(--cloud-1-y) + var(--cloud-1-oy)),
+            rgb(0 0 0 / var(--cloud-1-alpha)) var(--codi-canvas-cloud-solid-stop),
+            rgb(0 0 0 / calc(var(--cloud-1-alpha) * 0.5)) var(--codi-canvas-cloud-soft-stop), transparent 100%),
+        radial-gradient(ellipse calc(var(--codi-canvas-cloud-2-radius) * var(--cloud-2-sx)) calc(var(--codi-canvas-cloud-2-radius) * var(--cloud-2-sy)) at calc(var(--cloud-2-x) + var(--cloud-2-ox)) calc(var(--cloud-2-y) + var(--cloud-2-oy)),
+            rgb(0 0 0 / var(--cloud-2-alpha)) var(--codi-canvas-cloud-solid-stop),
+            rgb(0 0 0 / calc(var(--cloud-2-alpha) * 0.5)) var(--codi-canvas-cloud-soft-stop), transparent 100%);
+    -webkit-mask-image: var(--cloud-masks);
+    mask-image: var(--cloud-masks);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-composite: source-over;
+    mask-composite: add;
+    animation:
+        CanvasCloudOne var(--codi-canvas-cloud-1-duration) var(--codi-canvas-cloud-easing) var(--codi-canvas-cloud-1-delay) infinite,
+        CanvasCloudTwo var(--codi-canvas-cloud-2-duration) var(--codi-canvas-cloud-easing) var(--codi-canvas-cloud-2-delay) infinite,
+        CanvasCloudStart var(--codi-canvas-cloud-start-duration) var(--codi-canvas-cloud-start-easing) var(--codi-canvas-cloud-start-delay) both,   /* 두 구름 모두 캔버스 가운데에서 출발 → 경로로 합류 (한 번 · 도트 등장과 같은 때) */
+        CanvasDotsIn var(--codi-canvas-dots-in-duration) var(--codi-canvas-dots-in-easing) var(--codi-canvas-dots-in-delay) both;   /* 등장 (surface.css · 도착 값 = 도트 진하기 0.8) */
+}
+/* 분석 중: 숨김 (로딩 완료 때 다시 보이면서 등장 · 구름 애니메이션도 처음부터) */
+.Screen:not(.is-complete) .CodiCanvas-cloud { display: none; }
+
+/* 도트 색: 캔버스 전체에 깐 그라디언트 한 장을 도트 모양 마스크로 비춤 (도트마다 따로 칠하지 않음) · 회색 도트 바로 위에 겹침 */
+.CodiCanvas-cloudFill {
+    position: absolute;
+    inset: 0;
+    background: var(--codi-canvas-cloud-dot-fill);
+    --dot-mask: radial-gradient(circle, #000 calc(var(--codi-canvas-cloud-dot-size) / 2), transparent calc(var(--codi-canvas-cloud-dot-size) / 2 + 0.1px));
+    -webkit-mask-image: var(--dot-mask);
+    mask-image: var(--dot-mask);
+    -webkit-mask-size: var(--codi-canvas-cloud-dot-gap) var(--codi-canvas-cloud-dot-gap);
+    mask-size: var(--codi-canvas-cloud-dot-gap) var(--codi-canvas-cloud-dot-gap);
+    -webkit-mask-position: var(--codi-canvas-dot-offset);
+    mask-position: var(--codi-canvas-dot-offset);
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+}
+/* 원본 키프레임 그대로 (구름 1: 7s 시계 방향 · 구름 2: 9.5s 반시계 방향) */
+@keyframes CanvasCloudOne {
+    0%, 100% { --cloud-1-x: 20%; --cloud-1-y: 22%; --cloud-1-sx: 1.1; --cloud-1-sy: 0.85; --cloud-1-alpha: 0.9; }
+    17% { --cloud-1-x: 57%; --cloud-1-y: 17%; --cloud-1-sx: 0.82; --cloud-1-sy: 1.18; --cloud-1-alpha: 0.6; }
+    39% { --cloud-1-x: 81%; --cloud-1-y: 49%; --cloud-1-sx: 1.22; --cloud-1-sy: 0.78; --cloud-1-alpha: 0.96; }
+    62% { --cloud-1-x: 52%; --cloud-1-y: 81%; --cloud-1-sx: 0.88; --cloud-1-sy: 1.2; --cloud-1-alpha: 0.7; }
+    84% { --cloud-1-x: 16%; --cloud-1-y: 62%; --cloud-1-sx: 1.16; --cloud-1-sy: 0.92; --cloud-1-alpha: 0.84; }
+}
+/* 출발: 도트 등장이 시작하는 0.3s 시점의 두 구름 경로 위치(구름 1 = 56.4%, 17.1% · 구름 2 = 36.1%, 21.0%)에
+   보정을 더해 둘 다 가운데(50%, 50%)에 두고, 보정을 0 으로 줄여 원래 경로로 합류 (2.3s · 도트가 다 보이는 때)
+   경로 키프레임 · 구름 딜레이 · 도트 딜레이를 바꾸면 이 보정값도 다시 계산 (경로 위치 = 그 시점 키프레임 사이 ease-in-out 보간) */
+@keyframes CanvasCloudStart {
+    from { --cloud-1-ox: -6.4%; --cloud-1-oy: 32.9%; --cloud-2-ox: 13.9%; --cloud-2-oy: 29%; }
+    to { --cloud-1-ox: 0%; --cloud-1-oy: 0%; --cloud-2-ox: 0%; --cloud-2-oy: 0%; }
+}
+@keyframes CanvasCloudTwo {
+    0%, 100% { --cloud-2-x: 79%; --cloud-2-y: 76%; --cloud-2-sx: 0.85; --cloud-2-sy: 1.2; --cloud-2-alpha: 0.65; }
+    23% { --cloud-2-x: 83%; --cloud-2-y: 28%; --cloud-2-sx: 1.18; --cloud-2-sy: 0.82; --cloud-2-alpha: 0.95; }
+    46% { --cloud-2-x: 41%; --cloud-2-y: 15%; --cloud-2-sx: 0.9; --cloud-2-sy: 1.16; --cloud-2-alpha: 0.55; }
+    68% { --cloud-2-x: 18%; --cloud-2-y: 43%; --cloud-2-sx: 1.25; --cloud-2-sy: 0.88; --cloud-2-alpha: 0.86; }
+    87% { --cloud-2-x: 34%; --cloud-2-y: 83%; --cloud-2-sx: 0.82; --cloud-2-sy: 1.22; --cloud-2-alpha: 0.72; }
+}
+
+/* 모션 줄이기: 구름을 첫 장면에 고정 */
+@media (prefers-reduced-motion: reduce) {
+    .CodiCanvas-cloud { animation: none; }   /* 등장 페이드도 없이 바로 */
+}

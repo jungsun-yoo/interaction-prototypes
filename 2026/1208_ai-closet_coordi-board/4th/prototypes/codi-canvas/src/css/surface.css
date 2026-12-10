@@ -1,0 +1,44 @@
+/* ════════════════════════════════════════════════════
+   surface.css — 캔버스 바탕: AISurfaceGradient(세 색 60%) + 회색 도트
+   서페이스 색은 분석 중엔 숨기고(흰 바탕), 로딩 완료 때 페이드인 (칩 · 버튼과 같은 --complete-fade-*)
+   회색 도트는 분석 중엔 숨기고, 로딩 완료 뒤 0.3s 부터 2s 페이드인 (구름 도트와 같이 · --codi-canvas-dots-in-*)
+   겹치는 순서 (마크업 순서): 서페이스 · 회색 도트 → 구름 도트 → 파형 → 위 · 아래 글로우 → 칩 · 아이템 · 핀 · 버튼
+   값은 motion.css --codi-canvas-surface-* · --codi-canvas-dot-* · --codi-canvas-dots-in-*
+   ════════════════════════════════════════════════════ */
+.CodiCanvas-surface {
+    position: absolute;
+    inset: 0;
+    z-index: 0;   /* 쌓임 맥락: 안쪽 도트(::before z-index 1)가 캔버스 위 아이템보다 올라가지 않게 */
+    border-radius: inherit;
+    pointer-events: none;
+}
+.CodiCanvas-surface::after {   /* 서페이스 색 */
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--codi-canvas-surface-ai);
+}
+.Screen:not(.is-complete) .CodiCanvas-surface::after { opacity: 0; }   /* 분석 중: 흰 바탕 */
+.Screen.is-complete .CodiCanvas-surface::after {
+    animation: CanvasDotsIn var(--complete-fade-duration) var(--complete-fade-easing) both;
+}
+.CodiCanvas-surface::before {   /* 회색 도트 (색 위) */
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: radial-gradient(circle, var(--codi-canvas-dot-color) calc(var(--codi-canvas-dot-size) / 2), transparent calc(var(--codi-canvas-dot-size) / 2 + 0.1px))
+        var(--codi-canvas-dot-offset) / var(--codi-canvas-dot-gap) var(--codi-canvas-dot-gap) repeat;
+}
+.Screen:not(.is-complete) .CodiCanvas-surface::before { display: none; }
+.Screen.is-complete .CodiCanvas-surface::before {
+    animation: CanvasDotsIn var(--codi-canvas-dots-in-duration) var(--codi-canvas-dots-in-easing) var(--codi-canvas-dots-in-delay) both;
+}
+/* 서페이스 색 · 회색 도트 · 구름 도트 · 글로우 등장 (clouddot.css · topglow.css 도 씀) — 도착 값은 각 층의 원래 opacity */
+@keyframes CanvasDotsIn { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen.is-complete .CodiCanvas-surface::before,
+    .Screen.is-complete .CodiCanvas-surface::after { animation: none; }
+}

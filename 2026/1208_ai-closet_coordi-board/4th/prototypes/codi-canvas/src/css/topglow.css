@@ -1,0 +1,21 @@
+/* ════════════════════════════════════════════════════
+   topglow.css — 캔버스 위 · 아래 AI 글로우: 공통 컴포넌트 AIEdgeGlow(../src/components/AIEdgeGlow)에 캔버스 값만 넘김
+   컴포넌트가 모양 · 회전 · 지면 너비 대응을 맡음 · 분석 중엔 숨기고, 로딩 완료 때 페이드인 (--complete-fade-* · surface.css CanvasDotsIn)
+   값은 motion.css --codi-canvas-glow-*
+   ════════════════════════════════════════════════════ */
+.ai-edge-glow.CodiCanvas-glow {
+    --ai-edge-glow-height: var(--codi-canvas-glow-height);
+    --ai-edge-glow-opacity: var(--codi-canvas-glow-opacity);
+    --ai-edge-glow-loop-opacity: var(--codi-canvas-glow-loop-opacity);
+    --ai-edge-glow-duration: var(--codi-canvas-glow-loop-duration);
+    --ai-edge-glow-radius: 12px;   /* 캔버스 모서리 — layout.css .CodiCanvas border-radius 와 같게 */
+}
+
+.Screen:not(.is-complete) .CodiCanvas-glow { opacity: 0; }
+.Screen.is-complete .CodiCanvas-glow {
+    animation: CanvasDotsIn var(--complete-fade-duration) var(--complete-fade-easing) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .Screen.is-complete .CodiCanvas-glow { animation: none; }
+}

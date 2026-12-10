@@ -1,0 +1,108 @@
+/* ════════════════════════════════════════════════════
+   AIFlashGlow — 지면 가장자리를 한 번 훑고 사라지는 섬광 글로우 (컴포넌트)
+   지면(position: relative) 안에 넣고, 시작할 때 .is-playing 을 붙임 · 떼면 바로 처음 모습 (다시 붙이면 다시 재생)
+
+   구조
+     .ai-flash-glow              지면 크기 상자: 모서리 자르기 · 전체 페이드아웃
+       .ai-flash-glow-mask       가장자리(상 · 좌 · 우)만 보이게 마스크
+         .ai-flash-glow-fit      기준 지면(375 × 450)으로 그린 원판을 실제 너비 · 높이에 맞춰 늘이고 줄임
+           .ai-flash-glow-disc   원판(conic 색 · 블러): 180° → 360° 회전 + 처음 페이드인
+
+   크기 대응
+     - 빛은 항상 기준 지면 크기로 한 번만 그리고 배율(scale)로 맞춤 → 너비 · 높이가 달라도 같은 시점에 같은 모서리를 지나감
+       배율은 ai-flash-glow.js 가 지면 크기가 바뀔 때만 계산 (매 프레임 아님) · JS 가 없으면 기준 크기 그대로
+     - 두께는 지면의 짧은 변에 비례 (375 에서 100px · 최소 24px · 최대 160px)
+     - 움직이는 것은 transform · opacity 뿐 (GPU)
+
+   조절 값 (컴포넌트나 조상에 CSS 변수로)
+     --ai-flash-glow-in-duration    처음 페이드인 (1s · linear)
+     --ai-flash-glow-spin-duration  회전 (2s)
+     --ai-flash-glow-out-duration   전체 페이드아웃 (4s)
+     --ai-flash-glow-easing         회전 · 페이드아웃
+     --ai-flash-glow-opacity        원판 진하기 (0.5)
+     --ai-flash-glow-edge-max       가장자리 두께 최대 (160px)
+     --ai-flash-glow-radius         지면 모서리 (12px)
+     --ai-flash-glow-color-1 ~ 3    색 3개 (30° · 60° · 90°)
+   JS 가 넣는 값 (직접 적지 않음): --ai-flash-glow-scale-x · --ai-flash-glow-scale-y
+   ════════════════════════════════════════════════════ */
+.ai-flash-glow {
+    --ai-flash-glow-in-duration: 1s;
+    --ai-flash-glow-spin-duration: 2s;
+    --ai-flash-glow-out-duration: 4s;
+    --ai-flash-glow-easing: cubic-bezier(0, 0, 0.2, 1);
+    --ai-flash-glow-opacity: 0.5;
+    --ai-flash-glow-edge-max: 160px;
+    --ai-flash-glow-radius: 12px;
+    --ai-flash-glow-color-1: #AF69FF;
+    --ai-flash-glow-color-2: #659EFF;
+    --ai-flash-glow-color-3: #47E6ED;
+
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--ai-flash-glow-radius);
+    clip-path: inset(0 round var(--ai-flash-glow-radius));   /* iOS 사파리: 둥근 모서리 + overflow hidden 이 블러 · 회전 자식을 못 잘라 새어 나옴 → 한 번 더 자름 */
+    isolation: isolate;
+    container-type: size;   /* 두께를 지면의 짧은 변(cqmin)으로 */
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+}
+
+.ai-flash-glow-mask {
+    --edge: clamp(24px, 26.667cqmin, var(--ai-flash-glow-edge-max));   /* 100 ÷ 375 = 짧은 변의 26.667% */
+    /* 한 변: 가장자리에서 두께만큼 들어오면 사라지는 부드러운 곡선 (가우시안 누적) */
+    --fade: rgb(0 0 0 / .98) 0, rgb(0 0 0 / .93) calc(var(--edge) * .125), rgb(0 0 0 / .84) calc(var(--edge) * .25),
+        rgb(0 0 0 / .69) calc(var(--edge) * .375), rgb(0 0 0 / .5) calc(var(--edge) * .5), rgb(0 0 0 / .31) calc(var(--edge) * .625),
+        rgb(0 0 0 / .16) calc(var(--edge) * .75), rgb(0 0 0 / .07) calc(var(--edge) * .875), rgb(0 0 0 / .02) var(--edge), transparent calc(var(--edge) * 1.125);
+    --mask: linear-gradient(to bottom, var(--fade)), linear-gradient(to right, var(--fade)), linear-gradient(to left, var(--fade));   /* 상 · 좌 · 우 */
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: var(--mask);
+    mask-image: var(--mask);
+}
+
+.ai-flash-glow-fit {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    transform: scale(var(--ai-flash-glow-scale-x, 1), var(--ai-flash-glow-scale-y, 1));
+}
+
+.ai-flash-glow-disc {
+    --size: 610px;   /* 기준 지면 375 × 450 의 대각선(586)보다 크게 → 돌아도 네 귀퉁이가 비지 않음 */
+    position: absolute;
+    width: var(--size);
+    height: var(--size);
+    margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+    border-radius: 50%;
+    transform: rotate(180deg);
+    opacity: var(--ai-flash-glow-opacity);
+    filter: blur(20px);
+    background: conic-gradient(
+        transparent 0deg,
+        var(--ai-flash-glow-color-1) 30deg,
+        var(--ai-flash-glow-color-2) 60deg,
+        var(--ai-flash-glow-color-3) 90deg,
+        transparent 100deg,
+        transparent 360deg);
+}
+
+/* ── 재생 (1회) ── 끝나면 visibility: hidden 으로 꺼짐 */
+.ai-flash-glow.is-playing {
+    animation: ai-flash-glow-out var(--ai-flash-glow-out-duration) var(--ai-flash-glow-easing) both;
+}
+.ai-flash-glow.is-playing .ai-flash-glow-disc {
+    animation: ai-flash-glow-spin var(--ai-flash-glow-spin-duration) var(--ai-flash-glow-easing) both,
+        ai-flash-glow-in var(--ai-flash-glow-in-duration) linear both;
+}
+@keyframes ai-flash-glow-out { from { opacity: 1; visibility: visible; } to { opacity: 0; visibility: hidden; } }
+@keyframes ai-flash-glow-spin { from { transform: rotate(180deg); } to { transform: rotate(360deg); } }
+@keyframes ai-flash-glow-in { from { opacity: 0; } }
+
+/* 동작 줄이기: 섬광 없음 */
+@media (prefers-reduced-motion: reduce) {
+    .ai-flash-glow { display: none; }
+}

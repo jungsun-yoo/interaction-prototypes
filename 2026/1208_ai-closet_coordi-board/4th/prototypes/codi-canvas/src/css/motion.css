@@ -1,0 +1,123 @@
+/* ════════════════════════════════════════════════════
+   motion.css — 모션 · 색 값(변수) 전부 · 이 파일만 고치면 시간 · 이징 · 색을 바꿀 수 있음
+   이징은 MDS 모션 토큰(../src/common/mds-motion.css — 경로는 codi-canvas/index.html 기준). MDS 에 없는 곡선만 값 그대로 (MDS 외 표시)
+   시간 값 중 wave.js 가 읽는 --wave-* 는 단위 없이 ms
+   ════════════════════════════════════════════════════ */
+:root {
+    /* ── 1. 분석 중 (loading.css) ─────────────────────── */
+    /* AI 아이콘 반복 — 공통 컴포넌트 ../../src/components/IconAILoading (1.8s) */
+    --IconAILoading-time: 1.8s;
+    /* 로딩 문구 + 흰 빛 */
+    --loading-msg-color: rgb(0 0 0 / 0.45);
+    --loading-msg-size: 13px;
+    --loading-msg-weight: 500;
+    --loading-msg-line-height: 18px;
+    --loading-msg-highlight-color: #fff;
+    --loading-msg-duration: 3s;      /* 빛이 한 번 지나가는 시간 (linear · 무한) */
+    --loading-msg-angle: 90deg;
+    --loading-msg-width: 20%;        /* 빛 너비 = 문구 너비의 20% */
+    /* 로딩 완료 때 로딩 레이어(아이콘 · 문구) 사라짐 */
+    --loading-fade-duration: 100ms;
+    --loading-fade-easing: var(--mds-motion-ease);
+
+    /* ── 캔버스 바탕 (surface.css) — 분석 중엔 흰색 · 로딩 완료 때 페이드인 (--complete-fade-*) ── */
+    /* AISurfaceGradient 기본형: 흰 바탕 위 세 색 각각 60% (MDS 플레이북 정의) */
+    --codi-canvas-surface-alpha: 0.6;
+    --codi-canvas-surface-ai: linear-gradient(90deg,
+        rgb(230 236 255 / var(--codi-canvas-surface-alpha)) 0%,
+        rgb(243 239 251 / var(--codi-canvas-surface-alpha)) 51.92%,
+        rgb(225 247 251 / var(--codi-canvas-surface-alpha)) 100%);
+
+    /* ── 캔버스 위 · 아래 AI 글로우 (topglow.css → 공통 컴포넌트 AIEdgeGlow) — 분석 중엔 숨김 · 로딩 완료 때 페이드인 (--complete-fade-*) ── */
+    --codi-canvas-glow-height: 48px;          /* 루프가 보이는 높이 (위 · 아래 같음) */
+    --codi-canvas-glow-opacity: 0.5;          /* 글로우 층 전체 진하기 (루프 + 고정 배경 함께) */
+    --codi-canvas-glow-loop-opacity: 0.5;     /* 그 안에서 루프만의 진하기 */
+    --codi-canvas-glow-loop-duration: 3s;     /* 루프 한 바퀴 (linear · 무한) */
+
+    /* ── 2. 로딩 완료: 섬광 글로우 1회 (flash.css → 공통 컴포넌트 AIFlashGlow) ── */
+    --codi-canvas-flash-opacity: 0.5;         /* 빛 진하기 */
+    --codi-canvas-flash-in-duration: 1s;      /* 처음 페이드인 (linear) */
+    --codi-canvas-flash-spin-duration: 2s;    /* 회전 180° → 360° */
+    --codi-canvas-flash-out-duration: 4s;     /* 전체 페이드아웃 */
+    --codi-canvas-flash-easing: cubic-bezier(0, 0, 0.2, 1);   /* 회전 · 페이드아웃 (MDS 외, 서브웨이필터 원본 값) */
+
+    /* ── 2. 로딩 완료: 파형 (wave.js 가 읽음) ──────────────
+       캔버스 가운데에서 물결 하나가 바깥으로 퍼지며, 지나가는 자리에 AI 색 점이 나타났다 사라짐 */
+    --wave-duration: 1500;              /* 물결이 캔버스 끝까지 가는 시간 ms */
+    --wave-easing: var(--mds-motion-power1-easeInOut);   /* 퍼지는 진행 */
+    --wave-count: 1;                    /* 물결 수 */
+    --wave-gap: 350;                    /* 물결 사이 간격 ms (물결 수 2 이상일 때만) */
+    --wave-width: 52;                   /* 물결 띠 두께 px (가우시안 폭) */
+    --wave-fade-in: 30;                 /* 시작 페이드인: 물결 시간 앞 30% 동안 투명 → 진하게 (완료 순간 가운데 점이 한꺼번에 진하게 보이지 않게) */
+    --wave-opacity: 1;                  /* 물결 꼭대기 점 불투명도 */
+    --wave-dot-gap: 12;                 /* 파형 점 간격 px — --codi-canvas-dot-gap 과 같게 (JS 가 읽어 단위 없음) */
+    --wave-dot-scale: 1;                /* 물결 꼭대기 점 크기 배수 (반지름 1.5px · 1 = 커지지 않음) */
+    --wave-dot-blur: 1.5;               /* 파형 점 블러 px (wave.css) */
+    --wave-color-1: #99ACFF;            /* 캔버스 가운데 기준 각도에 따라 섞이는 세 색 */
+    --wave-color-2: #E476FF;
+    --wave-color-3: #659EFF;
+
+    /* ── 2. 로딩 완료: 회색 도트 · 구름 도트 등장 (surface.css · clouddot.css) ── */
+    --codi-canvas-dots-in-delay: 300ms;       /* 로딩 완료 0.3s 뒤 (파형이 먼저 보이게) */
+    --codi-canvas-dots-in-duration: 2000ms;
+    --codi-canvas-dots-in-easing: var(--mds-motion-ease);
+    /* 회색 도트 (surface.css) */
+    --codi-canvas-dot-size: 3px;              /* 지름 */
+    --codi-canvas-dot-gap: 12px;
+    --codi-canvas-dot-color: rgb(0 0 0 / 0.04);   /* 바탕보다 4% 어둡게 */
+    --codi-canvas-dot-offset: 5px -6px;       /* 격자 시작 위치 (회색 · 구름 · 파형 점 모두 같은 자리) */
+    /* 구름 도트 (clouddot.css): 고정된 AI 색 도트 무늬를 구름 두 개가 떠다니며 비춤 */
+    --codi-canvas-cloud-dot-fill: linear-gradient(135deg, #99acff 0%, #e3bcff 50%, #99acff 100%);   /* AI 기본형 */
+    --codi-canvas-cloud-dot-size: var(--codi-canvas-dot-size);   /* 회색 도트와 같은 자리 · 크기 */
+    --codi-canvas-cloud-dot-gap: var(--codi-canvas-dot-gap);
+    --codi-canvas-cloud-dot-opacity: 0.8;
+    --codi-canvas-cloud-1-radius: calc(25% * 0.8);   /* 구름 크기: 캔버스 대비 반지름 × 0.8 */
+    --codi-canvas-cloud-2-radius: calc(40% * 0.8);
+    --codi-canvas-cloud-1-duration: 7s;       /* 구름 1 한 바퀴 (시계 방향) */
+    --codi-canvas-cloud-2-duration: 9.5s;     /* 구름 2 한 바퀴 (반시계 방향) */
+    --codi-canvas-cloud-1-delay: -0.78s;      /* 음수: 진행 중인 지점에서 시작 */
+    --codi-canvas-cloud-2-delay: -4.74s;
+    --codi-canvas-cloud-easing: ease-in-out;  /* MDS 외 (원본 그대로) */
+    /* 처음 한 번: 두 구름이 캔버스 가운데에서 출발해 경로로 합류 — 도트 등장과 같은 시간 · 이징 (clouddot.css CanvasCloudStart) */
+    --codi-canvas-cloud-start-delay: var(--codi-canvas-dots-in-delay);
+    --codi-canvas-cloud-start-duration: var(--codi-canvas-dots-in-duration);
+    --codi-canvas-cloud-start-easing: var(--codi-canvas-dots-in-easing);
+    --codi-canvas-cloud-solid-stop: 44%;      /* 구름 안 진한 구간 */
+    --codi-canvas-cloud-soft-stop: 72%;       /* 농도 절반 지점 */
+
+    /* ── 2. 로딩 완료: 아이템 · 캔버스 UI 등장 (reveal.css · index.js) ── */
+    /* 칩 · 핀 · 하단 버튼 · 팬츠(고정 아이템) 페이드인 */
+    --complete-fade-duration: 300ms;
+    --complete-fade-easing: var(--mds-motion-ease);
+    /* 추천 아이템(상의 · 신발): 사선 마스크 + 0.8 → 1 확대 + AI 컬러 빛 */
+    --item-mask-angle: 105deg;
+    --item-mask-easing: var(--mds-motion-power1-easeInOut);
+    --item-reveal-mask-duration: 1000ms;
+    --item-reveal-scale-from: 0.8;
+    --item-reveal-scale-duration: 1200ms;   /* 마스크(1s)보다 길게 — 짧으면 가려진 동안 다 커져서 안 보임 */
+    --item-reveal-scale-easing: var(--mds-motion-power3-easeOut);
+    --item-reveal-light-duration: 1000ms;
+    --item-reveal-light-easing: ease-in-out;   /* MDS 외 */
+    --item-reveal-light-opacity: 0.15;
+    --item-reveal-light-angle: 105deg;
+    --ai-effect-color-1: #86baff;
+    --ai-effect-color-2: #e476ff;
+    --ai-effect-color-3: #878fff;
+    --item-reveal-light-ai: linear-gradient(var(--item-reveal-light-angle), transparent 30%,
+        var(--ai-effect-color-1) 40%, var(--ai-effect-color-2) 50%, var(--ai-effect-color-3) 60%, transparent 70%);
+
+    /* ── 3. 다른 추천 (retry.css · index.js) ───────────── */
+    /* 기다리는 동안: 현재 상의 · 신발 위로 흰 쉬머 반복 */
+    --item-loading-light-duration: 1.5s;
+    --item-loading-light-easing: linear;
+    --item-loading-light-angle: 105deg;
+    --item-loading-light-opacity: 0.7;
+    --item-retry-auto-delay: 2s;        /* 프로토타입 전용: [추천] 2초 뒤 새 아이템 자동 도착 (실서비스는 결과 도착 시점) */
+    /* 새 아이템 도착: 사선 마스크 + AI 컬러 빛 (확대 없음) · 기존 아이템 페이드아웃 · 쉬머 사라짐 — 모두 같은 순간 시작 */
+    --item-swap-mask-duration: 600ms;   /* 이징 · 각도는 첫 등장과 같음 (--item-mask-*) */
+    --item-swap-light-duration: 600ms;  /* 이징 · 진하기는 첫 등장 빛과 같음 (--item-reveal-light-*) */
+    --item-swap-fade-duration: 400ms;   /* 기존 아이템 (마스크 없이) — 1st 섬네일 분석(thumb)과 같음 · 짧으면 마스크가 덜 드러난 동안 자리가 비어 번쩍임 */
+    --item-swap-fade-easing: var(--mds-motion-ease);
+    --item-loading-light-out-duration: var(--item-swap-fade-duration);   /* 흰 쉬머는 계속 흐르면서 사라짐 — 기존 아이템과 같이 (쉬머 모양이 기존 아이템이라 더 남으면 흰 잔상) */
+    --item-loading-light-out-easing: var(--mds-motion-ease);
+}
