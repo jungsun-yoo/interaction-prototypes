@@ -1,6 +1,20 @@
 {
   "items": [
     {
+      "id": "1208_ai-closet_coordi-board",
+      "title": "[AI 옷장] 코디 조합",
+      "date": "2026-12-09",
+      "team": "Engagement",
+      "path": "2026/1208_ai-closet_coordi-board/4th/",
+      "round": "4th",
+      "tags": [
+        "ai",
+        "마이클로젯"
+      ],
+      "thumb": "thumb.webp",
+      "desc": "코디 조합 캔버스 — 분석 중 로딩 · 로딩 완료(파형 · 섬광 글로우 · 아이템 등장) · 다른 추천 교체"
+    },
+    {
       "id": "1123_appbar-recap-icon",
       "title": "[앱바] 2026 리캡 아이콘",
       "date": "2026-11-26",
