@@ -145,10 +145,10 @@
 .lens-result-title {display: flex; align-items: center; gap: 4px; height: 39px; padding: 8px 16px 11px; box-sizing: border-box;}
 .lens-result-title-icon {flex: none; width: 18px; height: 18px;}
 
-/* 제목 AI 아이콘 모션 (Figma IconAI 컴포넌트 설명 · 취향선택브랜드 바텀시트와 같은 값)
-   바텀시트 등장이 끝나면 등장 1.3s 1회 → 끝나면 루프 (시트가 올라오는 동안은 .is-wait 로 크기 0). 다시 로딩하면 다음 등장 때 처음부터
+/* 제목 AI 아이콘 모션 (MDS 플레이북 AI 탭 AIIcon 과 같은 값)
+   바텀시트 등장이 끝나면 등장 1.3s 1회 → 끝나면 루프 8s (시트가 올라오는 동안은 .is-wait 로 크기 0). 다시 로딩하면 다음 등장 때 처음부터
    opacity는 바꾸지 않고 scale 0에서 시작. 기준점: 가운데
-   rotate 전용 곡선 2개는 MDS 토큰에 없는 이 아이콘 전용 값 (토큰으로 바꾸지 않음) */
+   rotate 전용 곡선 3개(등장 2개 · 루프 1개)는 MDS 토큰에 없는 이 아이콘 전용 값 (토큰으로 바꾸지 않음) */
 .ai-icon {
     transform-origin: center;
     scale: 1;
@@ -159,9 +159,9 @@
     animation: aiEntranceScale 1.3s forwards, aiEntranceRotate 1.3s forwards;
 }
 .ai-icon.is-loop {
-    /* 주기 3.5s · 12s는 나누어떨어지지 않게 둠 (반복 인상 줄이기) */
-    animation: aiLoopScale 3.5s var(--mds-motion-power1-easeInOut) infinite,
-               aiLoopRotate 12s var(--mds-motion-power1-easeInOut) infinite;
+    /* scale · rotate 모두 8s 한 주기 (같은 시간축의 키프레임) */
+    animation: aiLoopScale 8s var(--mds-motion-power1-easeInOut) infinite,
+               aiLoopRotate 8s var(--mds-motion-power1-easeInOut) infinite;
 }
 @keyframes aiEntranceScale {
     0%   {scale: 0;   animation-timing-function: var(--mds-motion-power3-easeInOut);}
@@ -174,19 +174,25 @@
     100% {rotate: 0deg;}
 }
 @keyframes aiLoopScale {
-    0%   {scale: 1;}
-    25%  {scale: 0.8;}
-    75%  {scale: 1.2;}
-    100% {scale: 1;}
+    0%    {scale: 1;}
+    6.3%  {scale: 0.8;}
+    9.4%  {scale: 0.8;}
+    13.5% {scale: 1;}
+    25%   {scale: 1;}
+    31.3% {scale: 0.8;}
+    50%   {scale: 1.1;}
+    71.9% {scale: 0.85;}
+    100%  {scale: 1;}
 }
 @keyframes aiLoopRotate {
-    0%     {rotate: 0deg;   animation-timing-function: var(--mds-motion-power2-easeInOut);}
-    16.67% {rotate: 115deg;}
-    33.33% {rotate: 90deg;}  /* 115 → 90 오버슈트 */
-    50%    {rotate: 0deg;}
-    66.67% {rotate: 0deg;   animation-timing-function: var(--mds-motion-power2-easeInOut);} /* 50~66.67% 정지 */
-    83.33% {rotate: -30deg;}
-    100%   {rotate: 0deg;}
+    0%    {rotate: 0deg;}
+    6.3%  {rotate: -90deg;}
+    9.4%  {rotate: -90deg;  animation-timing-function: cubic-bezier(0.33, 0, 0.4, 1);}
+    20%   {rotate: -270deg;}
+    25%   {rotate: -270deg;}
+    31.3% {rotate: -180deg; animation-timing-function: cubic-bezier(0.33, 0, 0.4, 1);}
+    43.8% {rotate: 0deg;}  /* 43.8 ~ 100% 정지 */
+    100%  {rotate: 0deg;}
 }
 @media (prefers-reduced-motion: reduce) {
     .ai-icon.is-entrance, .ai-icon.is-loop {animation: none;}

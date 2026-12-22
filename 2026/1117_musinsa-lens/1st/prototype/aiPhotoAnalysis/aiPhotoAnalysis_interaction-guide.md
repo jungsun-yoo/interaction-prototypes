@@ -28,7 +28,7 @@
 6. **도트 등장** — 0.2s · `mds.ease` · 0.25s 지연 · 1회 (B-3)
 7. **도트 펄스** — 2.0s · `mds.ease` · 1.5s 지연 · 무한 (B-4)
 8. **상품 선택 (썸네일 · 도트 탭)** — 선택 영역 · 모서리 이동 0.4s · `mds.power3.easeOut`, 이전 도트 나타남 0.2s · `mds.ease` (B-5)
-9. **바텀시트 제목 AI 아이콘** — 등장 1.3s 1회 → 루프 scale 3.5s · rotate 12s 무한, `mds.power1.easeInOut` · `mds.power2.easeInOut` · `mds.power3.easeInOut` + rotate 등장 곡선 2개 (MDS 외) (B-7)
+9. **바텀시트 제목 AI 아이콘** — 등장 1.3s 1회 → 루프 8s 무한, `mds.power1.easeInOut` · `mds.power3.easeInOut` + rotate 곡선 3개 (등장 2 · 루프 1, MDS 외) (B-7)
 
 - 이징 · 스프링은 MDS 모션 토큰 이름입니다. 개발 쪽 같은 이름의 토큰을 쓰면 됩니다 (프로토타입 값은 `../src/common/mds-motion.css`).
 - 세부 수치는 본문에만 있습니다. 위 목록은 범위와 시간 · 이징만 요약합니다.
@@ -434,7 +434,7 @@
 | 0.25s | 0.45s | 도트 (선택 안 된 상품) | 투명도 0 → 1 | 0.2s · ease · 0.25s 지연 | B-3 |
 | 1.5s | 반복 | 도트 펄스 | 고리가 커지며 사라짐, 무한 반복 | 2.0s · ease · 1.5s 지연 | B-4 |
 | ≈ 0.37s | ≈ 1.67s | 바텀시트 제목 AI 아이콘 | **바텀시트 등장이 끝나면** 등장: scale 0 → 1.2 → 1 · rotate −140° → −20° → 0° (그 전까지는 scale 0으로 숨김) | 1.3s · 1회 (B-7 키프레임) | B-7 |
-| ≈ 1.67s | 반복 | 바텀시트 제목 AI 아이콘 | 루프: scale 3.5s · rotate 12s 따로 반복 | 무한 (B-7 키프레임) | B-7 |
+| ≈ 1.67s | 반복 | 바텀시트 제목 AI 아이콘 | 루프: scale · rotate 8s 한 주기 반복 | 무한 (B-7 키프레임) | B-7 |
 
 ```
 0s          0.25s     0.37s  0.45s                1.5s
@@ -527,7 +527,7 @@
 
 ## B-7. 바텀시트 제목 AI 아이콘 (등장 · 루프)
 
-제목 "AI가 이미지와 비슷한 상품을 찾았어요" 앞 18 아이콘. **바텀시트 등장이 끝나는 순간(스프링이 멈추는 ≈ 0.37s) 등장 1회 → 이어서 루프**. 바텀시트가 올라오는 동안은 등장 시작 값(scale 0)으로 숨겨 둡니다. 기준점은 가운데, 투명도는 바꾸지 않고 스케일 0에서 시작합니다. scale과 rotate는 **서로 다른 애니메이션 두 개**로 따로 돕니다 (루프 주기가 달라 하나로 합치면 안 됨). 무신사 IconAI 컴포넌트 모션과 같은 값입니다 (앱테크 취향선택브랜드 바텀시트와 같음).
+제목 "AI가 이미지와 비슷한 상품을 찾았어요" 앞 18 아이콘. **바텀시트 등장이 끝나는 순간(스프링이 멈추는 ≈ 0.37s) 등장 1회 → 이어서 루프**. 바텀시트가 올라오는 동안은 등장 시작 값(scale 0)으로 숨겨 둡니다. 기준점은 가운데, 투명도는 바꾸지 않고 스케일 0에서 시작합니다. scale과 rotate는 **서로 다른 애니메이션 두 개**이고, 루프는 둘 다 8s 한 주기로 같이 돕니다. MDS 플레이북 AI 탭 AIIcon 과 같은 값입니다.
 
 **등장 (1.3s, 1회)**
 
@@ -542,11 +542,13 @@
 
 | 속성 | 주기 | 키프레임 | 이징 |
 |---|---|---|---|
-| scale | **3.5s** | 1 (0%) → 0.8 (25%) → 1.2 (75%) → 1 (100%) | `power1.easeInOut` |
-| rotate | **12s** | 0° (0%) → 115° (16.67%) → 90° (33.33%) → 0° (50%) → 0° (66.67%, 정지) → −30° (83.33%) → 0° (100%) | 0% · 66.67% 구간: `power2.easeInOut`, 그 외 `power1.easeInOut` |
+| scale | **8s** | 1 (0%) → 0.8 (6.3%) → 0.8 (9.4%) → 1 (13.5%) → 1 (25%) → 0.8 (31.3%) → 1.1 (50%) → 0.85 (71.9%) → 1 (100%) | `power1.easeInOut` |
+| rotate | **8s** | 0° (0%) → −90° (6.3%) → −90° (9.4%) → −270° (20%) → −270° (25%) → −180° (31.3%) → 0° (43.8%) → 0° (100%, 정지) | 9.4% · 31.3% 구간: cubic-bezier(0.33, 0, 0.4, 1), 그 외 `power1.easeInOut` |
+
+> 루프 rotate 곡선 cubic-bezier(0.33, 0, 0.4, 1) 도 이 아이콘 전용 값입니다 (MDS 토큰 아님).
 
 - 등장 끝 상태(scale 1 · 0°)와 루프 시작 값이 같아서 이어 붙여도 튀지 않음
-- 두 주기(3.5s · 12s)는 일부러 나누어떨어지지 않게 둠 (반복 인상 줄이기)
+- scale · rotate 주기가 8s 로 같아 한 주기마다 같은 모습으로 돌아옴 (rotate 는 43.8% 부터 멈춰 있고 scale 만 움직임)
 - 시작 시점: 바텀시트 등장(B-1 스프링)이 **끝나는 순간** — 시간을 따로 정하지 않고 시트 모션이 끝나면 바로 시작
 - 결과 화면이 다시 나올 때마다(다시 분석) 대기(scale 0)부터 다시
 - 모션 줄이기 설정에서는 정지
@@ -563,8 +565,8 @@
   animation: aiEntranceScale 1.3s forwards, aiEntranceRotate 1.3s forwards;
 }
 .ai-icon.is-loop {
-  animation: aiLoopScale 3.5s var(--mds-motion-power1-easeInOut) infinite,
-             aiLoopRotate 12s var(--mds-motion-power1-easeInOut) infinite;
+  animation: aiLoopScale 8s var(--mds-motion-power1-easeInOut) infinite,
+             aiLoopRotate 8s var(--mds-motion-power1-easeInOut) infinite;
 }
 @keyframes aiEntranceScale {
   0%   {scale: 0;   animation-timing-function: var(--mds-motion-power3-easeInOut);}
@@ -577,19 +579,25 @@
   100% {rotate: 0deg;}
 }
 @keyframes aiLoopScale {
-  0%   {scale: 1;}
-  25%  {scale: 0.8;}
-  75%  {scale: 1.2;}
-  100% {scale: 1;}
+  0%    {scale: 1;}
+  6.3%  {scale: 0.8;}
+  9.4%  {scale: 0.8;}
+  13.5% {scale: 1;}
+  25%   {scale: 1;}
+  31.3% {scale: 0.8;}
+  50%   {scale: 1.1;}
+  71.9% {scale: 0.85;}
+  100%  {scale: 1;}
 }
 @keyframes aiLoopRotate {
-  0%     {rotate: 0deg;   animation-timing-function: var(--mds-motion-power2-easeInOut);}
-  16.67% {rotate: 115deg;}
-  33.33% {rotate: 90deg;}
-  50%    {rotate: 0deg;}
-  66.67% {rotate: 0deg;   animation-timing-function: var(--mds-motion-power2-easeInOut);}
-  83.33% {rotate: -30deg;}
-  100%   {rotate: 0deg;}
+  0%    {rotate: 0deg;}
+  6.3%  {rotate: -90deg;}
+  9.4%  {rotate: -90deg;  animation-timing-function: cubic-bezier(0.33, 0, 0.4, 1);}
+  20%   {rotate: -270deg;}
+  25%   {rotate: -270deg;}
+  31.3% {rotate: -180deg; animation-timing-function: cubic-bezier(0.33, 0, 0.4, 1);}
+  43.8% {rotate: 0deg;}
+  100%  {rotate: 0deg;}
 }
 @media (prefers-reduced-motion: reduce) {
   .ai-icon.is-entrance, .ai-icon.is-loop {animation: none;}
