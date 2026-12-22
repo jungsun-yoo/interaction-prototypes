@@ -6,7 +6,6 @@ const label = button.querySelector('.ButtonLabel');
 const spinner = button.querySelector('.dynamicLoading');
 const content = document.querySelector('.Content');
 const section = document.querySelector('.ItemSection');
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let progressFrame;
 let completionTimer;
 let isCompleting = false;
@@ -55,13 +54,13 @@ function getDuration(styles, property, fallback) {
     return Number.isFinite(duration) ? duration : fallback;
 }
 
-// 완료 교체: 완료 이미지 사선 마스크 등장(thumbnail.js) + 원본·이너글로우 페이드(thumbnail.css) + 스켈레톤 즉시 교체(skeleton.css)
+// 완료 교체: 완료 이미지 사선 띠 · AI 컬러 빛 + 원본·이너글로우 페이드(모두 thumbnail.css) + 스켈레톤 즉시 교체(skeleton.css)
 async function revealComplete() {
-    const transitions = reducedMotion.matches ? [] : [window.ThumbnailReveal.revealAll(items.map(item => item.querySelector('.CompleteImage')))];
-    // 스켈레톤과 완료 정보는 CSS에서 즉시 교체합니다.
+    const transitions = [];
+    // 스켈레톤과 완료 정보는 CSS에서 즉시 교체합니다. 완료 교체 모션도 이 클래스로 시작합니다.
     document.body.classList.add('is-revealing');
-    // 마스크보다 긴 로딩 페이드도 끝까지 재생한 뒤 로딩 이펙트를 숨깁니다.
-    document.querySelectorAll('.OriginalImage, .AILoading').forEach(element => {
+    // 페이드 · 띠 · 빛이 모두 끝난 뒤 로딩 이펙트를 숨기고 마스크를 지웁니다.
+    document.querySelectorAll('.OriginalImage, .AILoading, .CompleteImage, .AIRevealLight').forEach(element => {
         element.getAnimations().forEach(animation => {
             transitions.push(animation.finished.catch(() => {}));
         });

@@ -1,8 +1,8 @@
 /* ════════════════════════════════════════════════════
    thumbnail.css — 섬네일 (핵심 모션)
    1. 분석 중: 섬네일 안쪽 테두리를 그라디언트 빛이 계속 돎 (이너글로우)
-   2. 분석 완료: 로딩 이펙트가 사라지고, 완료 이미지가 사선 마스크로 쓸리며 등장 (마스크 진행은 src/js/thumbnail.js)
-   마크업: .ImageThumbnail > .OriginalImage + .CompleteImage + .AILoading > .Effect > .InnerGlow
+   2. 분석 완료: 로딩 이펙트가 사라지고, 사선 띠가 한 번 지나가며 완료 이미지가 드러남. 같은 띠로 AI 컬러 빛이 지나감 (MDS 플레이북 AI 탭 AIReveal 과 같은 값)
+   마크업: .ImageThumbnail > .OriginalImage + .CompleteImage + .AILoading > .Effect > .InnerGlow + .AIRevealLight
    ════════════════════════════════════════════════════ */
 :root {
     /* 섬네일 */
@@ -17,14 +17,19 @@
     --inner-glow-width: 6px;      /* 글로우 두께 */
     --inner-glow-blur: 6px;       /* 섬네일 기준 번짐 */
     --inner-glow-opacity: 0.75;   /* 글로우 투명도 */
-    --inner-glow-duration: 4s;    /* 한 바퀴 회전 시간 (linear 무한) */
+    --inner-glow-duration: 2s;    /* 한 바퀴 회전 시간 (linear 무한) */
 
     /* 2. 분석 완료 교체 */
-    --loading-fade-duration: 400ms;   /* 원본 섬네일 + 이너글로우가 사라지는 시간 */
+    --loading-fade-duration: 300ms;   /* 원본 섬네일 + 이너글로우가 사라지는 시간 */
     --loading-fade-easing: var(--mds-motion-ease);   /* 공통 mds-motion.css: cubic-bezier(.25, .1, .25, 1) */
-    --image-mask-duration: 600ms;     /* 완료 이미지 사선 등장 시간 */
+    --image-mask-duration: 800ms;     /* 띠(사선 마스크 + AI 컬러 빛)가 지나가는 시간 */
     --image-mask-angle: 105deg;       /* 사선 방향 (linear-gradient 각도) */
     --image-mask-easing: var(--mds-motion-power1-easeInOut);   /* 공통 mds-motion.css: cubic-bezier(.33, 0, .67, 1) */
+    /* 띠 위치 (가로 300% 띠의 background-position · mask-position): 색 띠가 섬네일 왼쪽 밖에서 출발해 오른쪽 밖에서 끝남
+       넘기는 양 = 5 + 9.4 × (세로 ÷ 가로) → 72 × 86 이면 16.2. 섬네일 크기가 바뀌면 다시 계산 */
+    --reveal-band-from: 116.2%;
+    --reveal-band-to: -16.2%;
+    --reveal-light-opacity: 0.15;     /* AI 컬러 빛 진하기 */
 }
 
 .ImageThumbnail {
@@ -97,19 +102,47 @@
 .is-complete .AILoading { display: none; }
 .is-complete .InnerGlow::before { animation: none; }
 
-/* 완료 이미지: 원본 위에 겹쳐 두고, 사선 마스크 경계(--reveal-edge)가 지나가며 드러남
-   --reveal-edge · --reveal-feather 는 thumbnail.js 가 섬네일 크기·각도로 계산해 넣고 --reveal-edge 를 애니메이션 */
-@property --reveal-edge {
-    syntax: '<length>';
-    inherits: false;
-    initial-value: 0px;
-}
+/* 완료 이미지: 원본 위에 겹쳐 두고, 사선 띠가 한 번 지나가며 드러남
+   마스크 두 겹: 첫째 = 띠(가로 300%, 띠의 30% 까지 보임 → 70% 부터 가려짐), 둘째(검정) = 띠 왼쪽 바깥(이미 드러난 쪽)을 채움 */
 .ImageThumbnail .CompleteImage { position: absolute; inset: 0; opacity: 0; }
-.is-revealing .CompleteImage { opacity: 1; }
-.CompleteImage.is-masking {
-    --reveal-mask: linear-gradient(var(--image-mask-angle), #000 calc(var(--reveal-edge) - var(--reveal-feather) / 2), transparent calc(var(--reveal-edge) + var(--reveal-feather) / 2));
-    -webkit-mask-image: var(--reveal-mask);
-    mask-image: var(--reveal-mask);
+.is-revealing .CompleteImage {
+    opacity: 1;
+    -webkit-mask: linear-gradient(var(--image-mask-angle), #000 30%, transparent 70%) 0% 0 / 300% 100% no-repeat, linear-gradient(#000, #000) 150% 0 / 300% 100% no-repeat;
+    mask: linear-gradient(var(--image-mask-angle), #000 30%, transparent 70%) 0% 0 / 300% 100% no-repeat, linear-gradient(#000, #000) 150% 0 / 300% 100% no-repeat;
+    animation: AIRevealBand var(--image-mask-duration) var(--image-mask-easing) both;
+}
+/* 끝나면 마스크를 지워 완료 이미지를 그대로 둠 */
+.is-complete .CompleteImage { -webkit-mask: none; mask: none; animation: none; }
+
+/* AI 컬러 빛: 마스크와 같은 띠 자리(30% ~ 70%)에 색 3개. 같은 위치 · 같은 시간 · 같은 이징으로 지나감
+   완료 이미지 모양(mask-image, index.html 에서 섬네일마다 지정) 안에서만 보임: 이미지의 투명한 곳은 빛도 가려짐. 지정하지 않으면 섬네일 전체 */
+.AIRevealLight {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(var(--image-mask-angle), transparent 30%, var(--ai-effect-color-1) 40%, var(--ai-effect-color-2) 50%, var(--ai-effect-color-3) 60%, transparent 70%) 100% 0 / 300% 100% no-repeat;
+    -webkit-mask: none center / contain no-repeat;
+    mask: none center / contain no-repeat;
+}
+.is-revealing .AIRevealLight { animation: AIRevealLight var(--image-mask-duration) var(--image-mask-easing) both; }
+.is-complete .AIRevealLight { animation: none; }
+
+@keyframes AIRevealBand {
+    from {
+        -webkit-mask-position: var(--reveal-band-from) 0, calc(var(--reveal-band-from) + 150%) 0;
+        mask-position: var(--reveal-band-from) 0, calc(var(--reveal-band-from) + 150%) 0;
+    }
+    to {
+        -webkit-mask-position: var(--reveal-band-to) 0, calc(var(--reveal-band-to) + 150%) 0;
+        mask-position: var(--reveal-band-to) 0, calc(var(--reveal-band-to) + 150%) 0;
+    }
+}
+/* 진하기를 유지하다 끝에서 0 */
+@keyframes AIRevealLight {
+    0%     { background-position: var(--reveal-band-from) 0; opacity: var(--reveal-light-opacity); }
+    99.99% { opacity: var(--reveal-light-opacity); }
+    100%   { background-position: var(--reveal-band-to) 0; opacity: 0; }
 }
 
 /* 다시 재생할 때 초기 로딩 상태로 즉시 돌아감 */
@@ -123,4 +156,6 @@
     }
     .OriginalImage,
     .AILoading { transition: none; }
+    .is-revealing .CompleteImage { -webkit-mask: none; mask: none; animation: none; }
+    .is-revealing .AIRevealLight { animation: none; }
 }
