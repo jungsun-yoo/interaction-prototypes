@@ -14,13 +14,13 @@
     <link rel="icon" type="image/png" sizes="32x32" href="https://image.msscdn.net/static/assets/bi/favicon/favicon-32x32.png">
     <link rel="apple-touch-icon" sizes="180x180" href="https://image.msscdn.net/static/assets/bi/favicon/favicon-180x180.png">
     <link rel="stylesheet" href="https://static.msscdn.net/skin/musinsa/css/dsFont-1.5.css"> <!-- 폰트: Pretendard (무신사 CDN) -->
-    <link rel="stylesheet" href="../src/common/mds-motion.css?v=20261129-15">
-    <link rel="stylesheet" href="../src/common/common.css?v=20261129-15">
-    <link rel="stylesheet" href="./src/css/motion.css?v=20261129-15">          <!-- 모션 값(변수) 전부 -->
-    <link rel="stylesheet" href="./src/css/layout.css?v=20261129-15">          <!-- 화면 배치 (모션 없음) -->
-    <link rel="stylesheet" href="./src/css/loading.css?v=20261129-15">         <!-- ① 도트 구름 · ② 로딩 문구 -->
-    <link rel="stylesheet" href="../src/components/DynamicLoading/dynamic-loading.css?v=20261129-15"> <!-- ③ 하단 버튼 로딩 아이콘: 무신사 다이나믹 로딩 (공통 컴포넌트, 검정 배경용) -->
-    <link rel="stylesheet" href="../src/components/IconAILoading/img-css/icon-ai-loading-img.css?v=20261129-15"> <!-- AI 아이콘 반복 (공통 컴포넌트 1.8s) -->
+    <link rel="stylesheet" href="../src/common/mds-motion.css?v=20261222-2">
+    <link rel="stylesheet" href="../src/common/common.css?v=20261222-2">
+    <link rel="stylesheet" href="./src/css/motion.css?v=20261222-2">          <!-- 모션 값(변수) 전부 -->
+    <link rel="stylesheet" href="./src/css/layout.css?v=20261222-2">          <!-- 화면 배치 (모션 없음) -->
+    <link rel="stylesheet" href="./src/css/loading.css?v=20261222-2">         <!-- ① 도트 구름 · ② 로딩 문구 -->
+    <link rel="stylesheet" href="../src/components/DynamicLoading/dynamic-loading.css?v=20261222-2"> <!-- ③ 하단 버튼 로딩 아이콘: 무신사 다이나믹 로딩 (공통 컴포넌트, 검정 배경용) -->
+    <link rel="stylesheet" href="../src/components/IconAILoading/img-css/icon-ai-loading-img.css?v=20261222-2"> <!-- AI 아이콘 반복 (공통 컴포넌트 1.8s) -->
 </head>
 <body>
     <!-- 이미지 생성 로딩 (코디 저장 바텀시트). 모션은 CSS 반복, 진행 문구 · % · 완료 이미지 등장은 JS(src/js/index.js). FILES · MOTION 은 인덱스 오른쪽 카드 -->
@@ -48,7 +48,7 @@
                 <div class="Content">
                     <section class="Keyvisual" aria-label="이미지 생성 진행 상태">
                         <div class="ImageGeneration" data-name="이미지 생성 영역" aria-busy="true" aria-label="코디 이미지 준비 중">
-                            <img class="CompleteImage" src="./src/img/createImg.webp" width="250" height="300" alt="완성된 코디 이미지" aria-hidden="true"> <!-- 완료 이미지: 사선 마스크로 등장 (src/js/index.js) -->
+                            <img class="CompleteImage" src="./src/img/createImg.webp" width="250" height="300" alt="완성된 코디 이미지" aria-hidden="true"> <!-- 완료 이미지: 사선 띠가 지나가며 등장 (src/css/loading.css ③) -->
                             <div class="DotLoading" aria-hidden="true"></div>
                             <div class="AILoading" data-name="AI Loading" role="status">
                                 <div class="IconAI" aria-hidden="true">
@@ -64,6 +64,7 @@
                                     <p>0% 완료</p>
                                 </div>
                             </div>
+                            <div class="AIRevealLight" aria-hidden="true"></div> <!-- 완료 때 지나가는 AI 컬러 빛 -->
                         </div>
                     </section>
                     <section class="Info" aria-label="코디 정보">
@@ -90,8 +91,8 @@
         </div>
     </div>
 
-    <script src="../src/common/common.js?v=20261129-15"></script>
-    <script src="./src/js/index.js?v=20261129-15"></script>     <!-- 진행 문구 · % → 완료 이미지 등장 / 다시 재생 -->
-    <script src="./src/js/options.js?v=20261129-15"></script>   <!-- 인덱스 옵션 카드 연결 (프로토타입 확인용) -->
+    <script src="../src/common/common.js?v=20261222-2"></script>
+    <script src="./src/js/index.js?v=20261222-2"></script>     <!-- 진행 문구 · % → 완료 이미지 등장 / 다시 재생 -->
+    <script src="./src/js/options.js?v=20261222-2"></script>   <!-- 인덱스 옵션 카드 연결 (프로토타입 확인용) -->
 </body>
 </html>

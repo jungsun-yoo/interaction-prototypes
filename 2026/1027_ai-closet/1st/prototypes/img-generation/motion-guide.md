@@ -18,14 +18,14 @@
 1. **도트 구름** — 구름 1 7s · 구름 2 9.5s · ease-in-out (MDS 외) · 무한 (1장)
 2. **로딩 문구** — 진행률에 따라 문구 3단계 변경 (0~30 · 31~70 · 71~99%) / AI 아이콘 1.8s · 무한 (공통 컴포넌트) / 문구 빛 3s · linear · 무한 / 문구 뒤 흰 보호영역 (정적) (2장)
 3. **하단 버튼 로딩 아이콘 (무신사 다이나믹 로딩, 공통 컴포넌트)** — 회전 1.4s · linear + 호 길이 1.4s · `cubic-bezier(.4, 0, .2, 1)` (MDS 외) · 무한 (3장)
-4. **완료 이미지 등장** — 100% → 완성 이미지 사선 마스크 600ms · `mds.power1.easeInOut` + 로딩 효과 페이드아웃 400ms · `mds.ease` (4장)
+4. **완료 이미지 등장** — 100% → 사선 띠(마스크 + AI 컬러 빛) 800ms · `mds.power1.easeInOut` + 로딩 효과 페이드아웃 300ms · `mds.ease` (4장)
 
 - 세부 수치(색 · 크기 · 키프레임)는 각 장에만 있습니다. 위 목록은 범위와 시간 · 이징만 요약합니다.
 - 그 외 파일(공통 `common.*`의 폰 프레임 · 상태바 · 페이지 로딩 · 시트 제목 · 코디 정보 목업 이미지)은 **프로토타입 확인용**입니다. 옮기지 않습니다.
 - **실서비스로 바꿀 값**: 진행률 (프로토타입은 10초 동안 0 → 99%로 시간에 맞춰 올림 · 문구 구간은 그대로) · 완료 시점 (프로토타입은 10초 뒤 · 실서비스는 생성 이미지가 온 시점) · 완료 이미지 (목업) · 완료 후 하단 버튼 글자 (프로토타입은 확인용 '다시 재생')
 
 ```
-[코디 저장] → 이미지 생성 로딩 (도트 구름 · AI 아이콘 · 문구 빛 · 버튼 아이콘 반복, 문구 · % 진행) ──(생성 완료, 100%)──→ 완성 이미지 사선 마스크 등장 · 로딩 효과 사라짐 → 완료
+[코디 저장] → 이미지 생성 로딩 (도트 구름 · AI 아이콘 · 문구 빛 · 버튼 아이콘 반복, 문구 · % 진행) ──(생성 완료, 100%)──→ 사선 띠가 지나가며 완성 이미지 등장 · 로딩 효과 사라짐 → 완료
 ```
 
 ---
@@ -116,24 +116,60 @@
 |---|---|---|---|---|
 | ① | 진행 문구 | "100% 완료"로 바꿈 | 바로 | |
 | ① | 완성 이미지 (250 × 300) | 디코드(받기)가 끝날 때까지 기다림 → 빈 칸이 보이지 않게 | — | |
-| ② | 완성 이미지 | **사선 마스크로 등장** (투명도 변화 없음, 아래 계산) | 600ms · `mds.power1.easeInOut` · 105° | `--image-mask-*` |
-| ② | 도트 구름 · AI 아이콘 · 로딩 문구 | 투명도 1 → 0, 끝나면 숨김 | 400ms · `mds.ease` | `--loading-fade-*` |
-| ③ | 하단 버튼 | 로딩 아이콘 숨김 → 버튼 글자 표시 · 누를 수 있게 | 마스크 · 페이드가 다 끝난 뒤 | |
+| ② | 완성 이미지 | **사선 띠가 한 번 지나가며 등장** (투명도 변화 없음, 아래 표) | 800ms · `mds.power1.easeInOut` · 105° | `--image-mask-*` |
+| ② | AI 컬러 빛 | 띠와 같은 위치로 함께 지나감 · 진하기 0.15 → 끝나는 순간 0 | 800ms · `mds.power1.easeInOut` | `--reveal-light-opacity` |
+| ② | 도트 구름 · AI 아이콘 · 로딩 문구 | 투명도 1 → 0, 끝나면 숨김 | 300ms · `mds.ease` | `--loading-fade-*` |
+| ③ | 하단 버튼 | 로딩 아이콘 숨김 → 버튼 글자 표시 · 누를 수 있게 | 띠 · 페이드가 다 끝난 뒤 | |
 
-사선 마스크 계산 (`src/js/index.js` `revealImage`, 아이템 추천 영역 로딩 · 섬네일 분석의 교체와 같은 방식):
+**사선 띠** — 이미지 가로의 3배 너비인 띠가 이미지를 왼쪽에서 오른쪽으로 한 번 지나갑니다. 마스크와 빛은 **같은 위치 · 같은 시간 · 같은 이징**으로 움직입니다.
 
-```js
-// 각도 105°, 이미지 너비 w · 높이 h
-const a = 105 * Math.PI / 180, x = Math.abs(Math.sin(a)), y = Math.abs(Math.cos(a));
-const length  = w * x + h * y;          // 마스크가 지나갈 거리
-const feather = w * 3 * x + h * y;      // 경계 번짐 폭
-const start = -feather / 2 - 1, end = length + feather / 2 + 1;
-// 진행률 p(0→1, 600ms · mds.power1.easeInOut)마다
-const edge = start + (end - start) * p;
-image.style.maskImage = `linear-gradient(105deg, #000 ${edge - feather / 2}px, transparent ${edge + feather / 2}px)`;
+| 항목 | 값 | 변수 |
+|---|---|---|
+| 띠 크기 | 가로 300% × 세로 100% (이미지 영역 기준) | |
+| 사선 마스크 (완성 이미지) | 띠의 30% 지점까지 보임 → 70% 지점부터 가려짐. 띠 왼쪽 바깥(이미 지나간 쪽)은 전부 보임 | |
+| AI 컬러 빛 | 30% 투명 → 40% `#86BAFF` → 50% `#E476FF` → 60% `#878FFF` → 70% 투명 · 이미지 영역 전체에 보임 | `--ai-effect-color-1 / 2 / 3` |
+| 띠 위치 (250 × 300) | 시작 **116.3%** → 끝 **−16.3%** (`background-position` · `mask-position` 의 가로 값) | `--reveal-band-from` · `--reveal-band-to` |
+
+띠 위치 계산 (이미지 크기 `W × H`): 넘기는 양 = `5 + 9.4 × (H ÷ W)` → 시작 `100 + 넘기는 양` (%), 끝 `−넘기는 양` (%). 250 × 300 이면 16.3.
+
+코드 (웹, 프로토타입 그대로 · `src/css/loading.css` ③) — 움직임은 전부 CSS 입니다. JS 는 `is-revealing` 클래스를 붙이고, 모션이 끝나면 `is-complete` 를 붙입니다.
+
+```css
+/* 완성 이미지: 마스크 두 겹 — 첫째 = 띠, 둘째(검정) = 띠 왼쪽 바깥(이미 드러난 쪽) */
+.is-revealing .CompleteImage {
+  visibility: visible;
+  mask: linear-gradient(105deg, #000 30%, transparent 70%) 0% 0 / 300% 100% no-repeat,
+        linear-gradient(#000, #000) 150% 0 / 300% 100% no-repeat;
+  animation: AIRevealBand 800ms cubic-bezier(.33, 0, .67, 1) both;
+}
+.is-complete .CompleteImage { mask: none; animation: none; }   /* 끝나면 마스크를 지움 */
+
+/* AI 컬러 빛 */
+.AIRevealLight {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(105deg, transparent 30%, #86baff 40%, #e476ff 50%, #878fff 60%, transparent 70%) 100% 0 / 300% 100% no-repeat;
+}
+.is-revealing .AIRevealLight { animation: AIRevealLight 800ms cubic-bezier(.33, 0, .67, 1) both; }
+.is-complete .AIRevealLight { animation: none; }
+
+/* 도트 구름 · AI 아이콘 · 문구: 페이드아웃 */
+.is-revealing .DotLoading,
+.is-revealing .AILoading { opacity: 0; transition: opacity 300ms cubic-bezier(.25, .1, .25, 1); }
+
+@keyframes AIRevealBand {
+  from { mask-position: 116.3% 0, calc(116.3% + 150%) 0; }
+  to   { mask-position: -16.3% 0, calc(-16.3% + 150%) 0; }
+}
+@keyframes AIRevealLight {
+  0%     { background-position: 116.3% 0; opacity: 0.15; }
+  99.99% { opacity: 0.15; }
+  100%   { background-position: -16.3% 0; opacity: 0; }
+}
 ```
 
-- 모션 줄이기 설정에서는 마스크 · 페이드 없이 바로 바뀝니다.
+> Safari 용 `-webkit-mask` 표기는 `src/css/loading.css` 에 함께 있습니다.
+
+- 모션 줄이기 설정에서는 띠 · 빛 · 페이드 없이 바로 바뀝니다.
 
 ---
 
@@ -144,8 +180,8 @@ image.style.maskImage = `linear-gradient(105deg, #000 ${edge - feather / 2}px, t
 | `src/css/motion.css` | **핵심**: 모션 값(변수) 전부 |
 | `src/css/loading.css` | **핵심 1 · 2장**: 도트 구름 · 로딩 문구 보호영역 · 문구 빛 |
 | `../src/components/DynamicLoading/` | **핵심 3장**: 하단 버튼 로딩 아이콘 — 무신사 다이나믹 로딩 공통 컴포넌트 (`dynamic-loading.css` 하나 · 사용법 `README.md`) |
-| `src/js/index.js` | **핵심 2 · 4장**: 진행률에 따른 문구 3단계 · % 표시 (빛 지나감 문구 `data-text` 도 함께) · 완료 이미지 사선 마스크 등장 · 다시 재생 |
-| `src/css/loading.css` ③ | **핵심 4장**: 완료 이미지 자리 · 로딩 효과 페이드아웃 |
+| `src/js/index.js` | **핵심 2 · 4장**: 진행률에 따른 문구 3단계 · % 표시 (빛 지나감 문구 `data-text` 도 함께) · 완료 처리(클래스 전환) · 다시 재생 |
+| `src/css/loading.css` ③ | **핵심 4장**: 완료 이미지 사선 띠 · AI 컬러 빛 · 로딩 효과 페이드아웃 |
 | `../src/components/IconAILoading/` | AI 아이콘 반복 — 공통 컴포넌트 (`img-css/` CSS 키프레임 · 이 화면이 씀 / `lottie/` 같은 모션의 로티) |
 | `src/css/layout.css` | 화면 배치 (모션 없음): 바텀시트 · 이미지 영역 · 버튼 |
 

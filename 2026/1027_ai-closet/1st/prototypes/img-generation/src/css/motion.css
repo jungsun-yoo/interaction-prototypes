@@ -41,10 +41,18 @@
     /* ③ 하단 버튼 로딩 아이콘 (가이드 3장): 무신사 다이나믹 로딩 공통 컴포넌트 값 그대로
        (../src/components/DynamicLoading — 크기 12 · 두께 2 · 1.4s · 검정 배경용) */
 
-    /* ④ 완료 이미지 등장 (가이드 4장, 3차 공유 값) — 로딩 효과 페이드아웃 · 완성 이미지 사선 마스크 */
-    --loading-fade-duration: 400ms;
+    /* ④ 완료 이미지 등장 (가이드 4장, MDS 플레이북 AI 탭 AIReveal 과 같은 값) — 로딩 효과 페이드아웃 · 사선 띠(마스크 + AI 컬러 빛) */
+    --loading-fade-duration: 300ms;
     --loading-fade-easing: var(--mds-motion-ease);
-    --image-mask-duration: 600ms;
+    --image-mask-duration: 800ms;     /* 띠가 지나가는 시간 */
     --image-mask-angle: 105deg;
     --image-mask-easing: var(--mds-motion-power1-easeInOut);
+    /* 띠 위치 (가로 300% 띠의 background-position · mask-position): 색 띠가 이미지 왼쪽 밖에서 출발해 오른쪽 밖에서 끝남
+       넘기는 양 = 5 + 9.4 × (세로 ÷ 가로) → 250 × 300 이면 16.3. 이미지 크기가 바뀌면 다시 계산 */
+    --reveal-band-from: 116.3%;
+    --reveal-band-to: -16.3%;
+    --reveal-light-opacity: 0.15;     /* AI 컬러 빛 진하기 */
+    --ai-effect-color-1: #86baff;     /* AI 컬러 빛 색 3개 */
+    --ai-effect-color-2: #e476ff;
+    --ai-effect-color-3: #878fff;
 }
