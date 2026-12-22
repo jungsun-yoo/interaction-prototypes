@@ -10,12 +10,11 @@
     --fab-scroll-easing: var(--mds-motion-power3-easeOut);
     --fab-fixed-duration: 5s; /* 랜딩 후 코디 FAB을 화면에 고정하는 시간 (이 동안 숨기지 않음, 탑버튼은 별도) */
 
-    /* codi fab 보더 */
+    /* codi fab 보더 (MDS 플레이북 AI 탭 AIBorderGradient basic · 모션과 같은 값) */
     --codi-border-width: 1px;
-    --codi-border-duration: 4s;
+    --codi-border-duration: 2s;
     --codi-border-color-1: #99ACFF;
     --codi-border-color-2: #E3BCFF;
-    --codi-border-color-3: #99ACFF;
 
     /* codi fab 텍스트 */
     --codi-text-color-1: #245EFF;
@@ -99,10 +98,10 @@ img { display: block; }
 /* iOS Safari는 블러 레이어 크기를 요소 박스 기준으로 잡아 번진 빛이 사각형으로 잘리므로, 번질 여백만큼 레이어를 키우고 안쪽에 원을 둡니다. */
 .outerglow-layer { --glow-bleed: 48px; position: absolute; inset: calc(var(--glow-bleed) * -1); }
 .outerglow-layer.soft { filter: blur(var(--soft-blur)); }
-/* 루핑: 블러된 빛에서 버튼 안쪽(반지름 21px, 보더 1px 아래까지)을 뚫어 바깥에만 남깁니다. */
-.outerglow.is-repeat .outerglow-layer {
-    -webkit-mask-image: radial-gradient(circle at center, transparent 16px, #000 22px);
-    mask-image: radial-gradient(circle at center, transparent 16px, #000 22px);
+/* 안쪽 마스크 (등장 · 루핑 모두, MDS 플레이북 AI 탭 AIOuterGlow 와 같은 값): 블러된 빛에서 버튼 안쪽(반지름 21px, 보더 1px 아래까지)을 뚫어 바깥에만 남깁니다. */
+.outerglow-layer {
+    -webkit-mask-image: radial-gradient(circle at center, transparent 21px, #000 22px);
+    mask-image: radial-gradient(circle at center, transparent 21px, #000 22px);
 }
 .outerglow-mask {
     /* iOS Safari는 매 프레임 바뀌는 자식에 border-radius + overflow 자르기를 놓쳐 사각형으로 보이므로 clip-path로 자릅니다. */
@@ -169,8 +168,7 @@ img { display: block; }
     background: conic-gradient(
         from var(--codi-border-angle),
         var(--codi-border-color-1) 0deg,
-        var(--codi-border-color-2) 120deg,
-        var(--codi-border-color-3) 240deg,
+        var(--codi-border-color-2) 180deg,
         var(--codi-border-color-1) 360deg
     );
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);

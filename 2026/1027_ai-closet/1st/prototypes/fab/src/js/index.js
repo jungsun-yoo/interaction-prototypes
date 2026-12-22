@@ -129,11 +129,10 @@ if (codiGlow) {
     }
 
     // 루핑 글로우: 텍스트로 넘어가기 시작할 때 재생합니다. (FAB이 숨겨진 동안은 건너뜀)
-    // 버튼 안쪽을 비우고 바깥에만 그리며, 재생 시간을 돌려줍니다.
+    // 재생 시간을 돌려줍니다. (버튼 안쪽을 비우는 마스크는 등장 · 루핑 공통, style.css .outerglow-layer)
     function playGlowRepeat() {
         if (document.querySelector('.FAB').classList.contains('is-scroll-down')) return 0;
         const glow = repeatGlow();
-        codiGlow.classList.add('is-repeat');
         play(drawRepeatGlow, glow, () => {});
         return glow.duration;
     }
