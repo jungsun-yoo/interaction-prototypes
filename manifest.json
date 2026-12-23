@@ -290,6 +290,21 @@
       ],
       "thumb": "thumb.webp",
       "desc": "중앙 플로팅 유무에 따라 우측 접힘 · 중앙 펼침으로 전환되는 성별필터"
+    },
+    {
+      "id": "0803_apptech_renewal",
+      "title": "[앱테크] 이벤트/회원혜택 리뉴얼",
+      "date": "2026-08-03",
+      "team": "Engagement",
+      "path": "2026/0803_apptech_renewal/1st/",
+      "round": "1st",
+      "tags": [
+        "로티",
+        "게이지",
+        "자동스크롤"
+      ],
+      "thumb": "thumb.webp",
+      "desc": "오늘의 미션 게이지 · 카드 자동 스크롤 · 코인 로티 · 미션 완료 피드백"
     }
   ]
 }
