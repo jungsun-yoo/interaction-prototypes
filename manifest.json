@@ -275,8 +275,21 @@
         "서브웨이필터",
         "ai"
       ],
-      "desc": "인기 키워드 1depth 등장 · 2depth 선택 · 더보기 펼침/접힘",
-      "thumb": "thumb.webp"
+      "thumb": "thumb.webp",
+      "desc": "인기 키워드 1depth 등장 · 2depth 선택 · 더보기 펼침/접힘"
+    },
+    {
+      "id": "0831_plp_genderfilter",
+      "title": "[타임특가] 성별필터",
+      "date": "2026-08-31",
+      "team": "Core UX",
+      "path": "2026/0831_plp_genderfilter/1st/",
+      "round": "1st",
+      "tags": [
+        "성별필터"
+      ],
+      "thumb": "thumb.webp",
+      "desc": "중앙 플로팅 유무에 따라 우측 접힘 · 중앙 펼침으로 전환되는 성별필터"
     }
   ]
 }
