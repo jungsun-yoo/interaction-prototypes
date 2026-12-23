@@ -1,0 +1,295 @@
+/* ════════════════════════════════════════════════════
+   type_1.css — 이벤트/회원혜택 메인 + 미션 완료 피드백
+   ════════════════════════════════════════════════════ */
+
+/* 검정 화면: 폰 바탕 · 상태바 · 페이지 로딩 색 */
+.phone {
+  --proto-loading-bg: var(--mds-color-black);
+  --proto-loading-logo: var(--mds-color-gray700);
+  --status-bar-bg: var(--mds-color-black);
+  --appbar-h: 52px;
+  background: var(--mds-color-black);
+}
+@media (hover: none), (pointer: coarse) {
+  html, body {background: var(--mds-color-black);}
+}
+
+/* ── 앱바 ── */
+.appbar {
+  position: absolute;
+  top: var(--status-bar-h);
+  left: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: var(--appbar-h);
+  padding: 0 16px;
+  background: var(--mds-color-black);
+}
+.appbar-title {width: 149px; height: 28px;}
+.appbar-home {width: 28px; height: 28px;}
+
+/* ── 상단 영역 (영상 · 나의 혜택은 목업, 위치는 시안 List.png 기준) ── */
+.content {
+  padding-top: var(--appbar-h);
+  padding-bottom: 40px;
+}
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #171717;
+  object-fit: cover;
+}
+.my-benefit {
+  display: flex;
+  justify-content: space-between;
+  height: 42px;
+  margin: 12px 16px 20px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #171717;
+}
+.my-benefit-label {width: 48px; height: 42px;}
+.my-benefit-values {width: 204px; height: 42px;}
+
+/* ── 오늘의 미션 ── */
+.mission {
+  position: relative;
+  padding-bottom: 20px;
+}
+.mission-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.mission-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--mds-color-white);
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+.mission-title {font: inherit;}
+.mission-count {margin-left: 4px; color: var(--mds-color-label-blue);}
+.mission-info {width: 170px; height: 24px;}
+
+.mission-end {position: absolute; bottom: 0; width: 1px; height: 1px;} /* 진입 감지용 */
+
+/* ── 1. 게이지 ── */
+.gage {
+  position: relative;
+  width: 100%;
+  padding: 4px 0;
+}
+.gage-track {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--mds-color-gray500-30);
+}
+.gage-dots {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gage-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mds-color-gray500-30);
+}
+.gage-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  z-index: 2;
+  /* 이동 구간 = 100% - 점 지름(6px). 여기에 점 지름을 더해 도달한 점을 완전히 덮음 */
+  width: calc((100% - 6px) * var(--gage-ratio, 0) + var(--gage-overlap, 0px));
+  border-radius: 3px;
+  background: var(--mds-color-blue);
+  transition: width 1s var(--mds-motion-power3-easeInOut);
+}
+/* 흰 점 + 파형: 파형(14px)이 트랙(6px)보다 커서 overflow: hidden 인 트랙 바깥에 둠 */
+.gage-head {
+  position: absolute;
+  top: 50%;
+  left: calc((100% - 6px) * var(--gage-ratio, 0) + 3px);
+  z-index: 3;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--mds-color-white);
+  opacity: 0;
+  transform: scale(0);
+  transition: left 1s var(--mds-motion-power3-easeInOut), transform .2s ease-out, opacity .2s ease-out;
+}
+.gage-head::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--mds-color-white);
+  opacity: 0;
+}
+.gage.is-arrived .gage-head {opacity: 1; transform: scale(1);}
+.gage.is-arrived .gage-head::after {animation: gage-ripple 1.6s ease-out infinite;}
+@keyframes gage-ripple {
+  0% {opacity: 1; transform: scale(1);}
+  100% {opacity: 0; transform: scale(2.3333);} /* 6px → 14px */
+}
+
+/* ── 2. 미션 카드 (좌우 스크롤) ── */
+.mission-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.mission-scroll::-webkit-scrollbar {display: none;}
+.mission-list {
+  display: flex;
+  gap: 8px;
+  width: max-content; /* 스크롤 끝에서 오른쪽 여백이 살아남 */
+  padding: 0 16px;
+  list-style: none;
+}
+.mission-item {
+  position: relative;
+  flex: 0 0 auto;
+  width: 136px;
+  height: 163px;
+  border-radius: 8px;
+  background: var(--item-color) center / cover no-repeat;
+}
+/* 카드 색 8종 + 이미지 4종 (5번째부터 이미지 재사용) */
+.mission-item:nth-child(1) {--item-color: #754EFF; background-image: url('../img/mission_1.png');}
+.mission-item:nth-child(2) {--item-color: #FFDC3E; background-image: url('../img/mission_2.png');}
+.mission-item:nth-child(3) {--item-color: #FF514C; background-image: url('../img/mission_3.png');}
+.mission-item:nth-child(4) {--item-color: #88F04C; background-image: url('../img/mission_4.png');}
+.mission-item:nth-child(5) {--item-color: #4DDDF0; background-image: url('../img/mission_2.png');}
+.mission-item:nth-child(6) {--item-color: #EA75F3; background-image: url('../img/mission_3.png');}
+.mission-item:nth-child(7) {--item-color: #FF7316; background-image: url('../img/mission_4.png');}
+.mission-item:nth-child(8) {--item-color: #2AED9F; background-image: url('../img/mission_2.png');}
+.mission-item .coin-btn {position: absolute; top: 8px; right: 8px;}
+
+/* ── 혜택 리스트 ── */
+.benefit-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+}
+.benefit-title-img {flex: 0 1 260px; min-width: 0; width: 260px; height: 48px; object-fit: cover; object-position: left;}
+.benefit-more {flex: none; width: 66px; height: 48px;}
+.benefit-list {list-style: none;}
+.benefit-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding-right: 16px;
+}
+.benefit-img {flex: 0 1 260px; min-width: 0; width: 260px; height: 56px; object-fit: cover; object-position: left;}
+
+/* ── 3 · 4. 받기 버튼 + 코인 로티 ── */
+.coin-btn {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  width: 49px;
+  padding: 2px 6px 2px 22px;
+}
+.coin-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 42px;
+  background: var(--mds-color-blue);
+}
+.coin-btn-text {
+  position: relative;
+  z-index: 2;
+  color: var(--mds-color-white);
+  font-size: 12px;
+  line-height: 17px;
+  white-space: nowrap;
+}
+.coin-basic {position: absolute; top: 2px; left: 6px; z-index: 1; width: 14px; height: 14px;}
+.coin-emphasis {position: absolute; right: 0; bottom: 0; z-index: 1; width: 60px; height: 45px;}
+
+/* 강조형 로티가 한 바퀴 돌 때마다 JS 가 .is-bounce 를 다시 붙임 (버튼 배경만 움직임) */
+.coin-btn.is-bounce::before {animation: btn-bounce .8s var(--mds-motion-ease);}
+@keyframes btn-bounce {
+  0% {transform: scale(1);}
+  20% {transform: scale(.9);}
+  45% {transform: scale(1.1);}
+  100% {transform: scale(1);}
+}
+
+/* ── 5. 미션 완료 피드백 (.is-open → .is-closing → 제거) ── */
+.feedback {
+  position: absolute;
+  inset: 0;
+  z-index: 25; /* 앱바(20) 위 · 상태바(30, 네이티브) 아래 */
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.feedback.is-open {visibility: visible; pointer-events: auto;} /* 재생 중에는 뒤 화면 조작 막음 */
+.feedback-dim {position: absolute; inset: 0; background: var(--mds-color-black-60);}
+.feedback-body {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  transform: translateY(-50%);
+}
+.feedback-glow,
+.feedback-lottie {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.feedback-glow {z-index: 1; width: 700px; height: 700px; background: url('../img/feedback_dim.png') center / cover no-repeat;}
+.feedback-lottie {z-index: 2; width: 375px; height: 375px;}
+.feedback-msg {
+  position: relative;
+  z-index: 3;
+  color: var(--mds-color-white);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 28px;
+  text-align: center;
+}
+.feedback-icon-space {width: 90px; height: 90px;} /* 체크 아이콘(로티) 자리 */
+
+.feedback-dim,
+.feedback-glow,
+.feedback-lottie,
+.feedback-msg {opacity: 0;}
+.feedback.is-open :is(.feedback-dim, .feedback-glow, .feedback-lottie) {animation: feedback-in .2s var(--mds-motion-ease) forwards;}
+.feedback.is-open .feedback-msg {
+  animation: feedback-in .2s var(--mds-motion-ease) forwards,
+             feedback-up .5s var(--mds-motion-power3-easeOut) forwards;
+}
+.feedback.is-closing :is(.feedback-dim, .feedback-glow, .feedback-lottie, .feedback-msg) {animation: feedback-out .2s var(--mds-motion-ease) forwards;}
+@keyframes feedback-in {from {opacity: 0;} to {opacity: 1;}}
+@keyframes feedback-out {from {opacity: 1;} to {opacity: 0;}}
+@keyframes feedback-up {from {transform: translate3d(0, 30px, 0);} to {transform: translate3d(0, 0, 0);}}
