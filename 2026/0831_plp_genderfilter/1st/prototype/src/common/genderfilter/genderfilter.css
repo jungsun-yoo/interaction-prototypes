@@ -1,0 +1,133 @@
+/* ════════════════════════════════════════════════════
+   genderfilter.css — FAB 줄: 성별필터 · 타이머 · 공유 · 최근 본 · 맨 위로
+   크기 · 색은 실제 타임특가 화면 실측 (375 기준)
+   .bottom-navigation 안에 둠 / 위치 · 너비 이동은 genderfilter.js (mds.motion.spring.normal)
+   ════════════════════════════════════════════════════ */
+.fab {
+  --fab-drop: calc(95px - var(--safe-area-bottom) - 12px); /* 바텀네비가 숨을 때 내려앉는 거리 */
+  position: absolute;
+  bottom: 95px; /* 바텀네비 바로 위 */
+  left: 0;
+  z-index: 1;
+  width: 100%;
+  height: 44px;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.is-scrolled-down .fab {transform: translateY(var(--fab-drop));}
+.fab > * {position: absolute; pointer-events: auto;}
+.navigation {pointer-events: auto;}
+.is-scrolled-down .navigation {opacity: 0; pointer-events: none;}
+
+/* 원형 버튼 공통 */
+.fab-item-base {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--mds-color-gray200) !important;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.92) !important;
+  overflow: hidden;
+}
+.fab-item-base > img {display: block; width: 28px; height: 28px;}
+.fab-share {left: 10px;}
+
+/* 최근 본: 특가 적용이면 우측 성별필터 위(56), 해제면 제자리 (이동은 genderfilter.js) */
+.fab-recent {
+  --fab-recent-hold: 2.5s;   /* 이미지 고정 시간 */
+  --fab-recent-roll: 0.6s;   /* 상하 전환 시간 */
+  right: 10px;
+  transition: opacity 0.15s linear;
+}
+.fab-recent img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: translateY(100%);
+  transition: transform var(--fab-recent-roll) var(--mds-motion-power3-easeInOut);
+}
+.fab-recent img.is-current {transform: translateY(0);}
+.fab-recent img.is-leaving {transform: translateY(-100%);}
+.fab-recent img.is-instant {transition: none;}
+
+/* 맨 위로: 100 이상 내려야 보임 */
+.fab-top {
+  --fab-top-spring-stiffness: var(--mds-motion-spring-normal-stiffness);
+  --fab-top-spring-damping: var(--mds-motion-spring-normal-damping);
+  right: 10px;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 0.1s linear;
+}
+.fab > .fab-top:not(.is-visible) {pointer-events: none;}
+.fab-top.is-visible {opacity: 1;}
+
+/* 타이머 플로팅: 특가 적용일 때만
+   등장: 자기 높이 100% 아래 → 제자리 (mds.motion.spring.bouncy, --timer-y 는 type_1.js) + 페이드인 0.15s linear
+   사라짐: 반대로 자기 높이 100% 아래로 (같은 스프링) + 페이드아웃 0.15s linear */
+.fab-timer {
+  top: 9px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 16px;
+  background: rgba(243, 17, 16, 0.92);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.12), 0 0 2px rgba(0, 0, 0, 0.08);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, calc(var(--timer-y, 100) * 1%));
+  transition: opacity 0.15s linear;
+}
+.fab-timer.is-visible {opacity: 1;}
+
+/* ── 성별필터 ── 펼침 144×44 / 접힘 44×44. left · width 는 genderfilter.js */
+.gender-filter {
+  z-index: 2; /* 우측에서 펼치면 타이머 위 */
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.92);
+  overflow: hidden;
+  transition: opacity 0.15s linear;
+}
+/* 우측에서는 타이머와 겹치므로 불투명 */
+.gender-filter.is-right {background: #fff;}
+.gender-filter::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--mds-color-gray200);
+  border-radius: 100px;
+  opacity: var(--gender-open, 1); /* 접힐수록 옅어져, 접힌 검정 원에는 테두리가 없음 */
+  pointer-events: none;
+}
+/* 다 접히면 검정 원만 남김: 흰 바탕이 가장자리로 비치지 않게 */
+.gender-filter.is-closed {background: transparent;}
+.is-scrolled-down .gender-filter,
+.is-scrolled-down .fab-recent {opacity: 0; pointer-events: none;}
+.gender-track {position: absolute; top: 0; left: 0; display: flex; width: 138px; height: 44px;}
+.gender-cursor {position: absolute; border-radius: 40px; background: #000;}
+.gender-button {
+  position: relative;
+  width: 46px;
+  height: 44px;
+  color: #000;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  transition: color 0.2s;
+}
+.gender-button.is-active {color: #fff; font-weight: 600;}

@@ -1,0 +1,125 @@
+/* ════════════════════════════════════════════════════
+   bottomnavi.css — 하단 영역 207px: FAB(112) + 바텀네비게이션(Glass pill, 95)
+   바텀네비만 있음. FAB 줄은 genderfilter/genderfilter.css
+   HTML: .bottom-navigation > .fab(genderfilter.css) + .tabbar(.tabbar-scrim + .navigation > .navigation-glass + .nav-selection + .nav-items > .nav-item × 5)
+   동작: bottomnavi.js (스크롤 내리면 바텀네비 페이드아웃 · FAB 내려감)
+   ════════════════════════════════════════════════════ */
+.bottom-navigation {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 207px; /* fab(112) + tabbar(95) */
+  z-index: 20;
+  pointer-events: none;
+}
+/* 모바일: 문서 스크롤이라 화면 하단에 fixed (최대 --mobile-max-w, 가운데) */
+@media (hover: none), (pointer: coarse) {
+  .bottom-navigation {
+    position: fixed;
+    right: 0;
+    max-width: var(--mobile-max-w);
+    margin: 0 auto;
+  }
+}
+
+.tabbar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 95px;
+  padding-top: 12px;
+  padding-bottom: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 하단 그라디언트 스크림 */
+.tabbar-scrim {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 60px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0) 0%, rgba(255,255,255,0.6) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Navigation Pill ─────────────────────────
+    max 333px, 반응형: calc(100% - 42px)
+    Glass Effect: backdrop-filter 직접 적용
+─────────────────────────────────────────── */
+.navigation {
+  position: relative;
+  width: calc(100% - 42px);
+  height: 62px;
+  border-radius: 1000px;
+  overflow: hidden;
+  z-index: 1;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  background: rgba(255, 255, 255, 0.5);
+  transition: opacity 0.2s ease;
+}
+
+/* 좌우 테두리 하이라이트 */
+.navigation-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: 1000px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  pointer-events: none;
+}
+
+/* 선택 pill: 홈 기준 (x=130, y=4, 73×54, #000 10%). 다른 항목으로 옮길 땐 bottomnavi.js 가 left 를 스프링으로 움직임
+   이동 스프링: mds.spring.normal */
+.nav-selection {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 73px;
+  height: 54px;
+  border-radius: 100px;
+  background: rgba(0, 0, 0, 0.1);
+  z-index: 3;
+  pointer-events: none;
+  --nav-select-spring-stiffness: var(--mds-motion-spring-normal-stiffness); /* 815 */
+  --nav-select-spring-damping: var(--mds-motion-spring-normal-damping);     /* 54 */
+}
+
+.nav-items {
+  position: absolute;
+  top: 4px;
+  left: 8px;
+  right: 8px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  z-index: 4;
+}
+
+.nav-item {
+  flex: 1;
+  height: 54px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.nav-item img {
+  width: 63.4px;
+  height: 54px;
+  display: block;
+}
+/* 기본 / 활성 이미지 두 장을 가진 항목: 선택된 항목(.is-active)만 활성 이미지 (전환은 bottomnavi.js bottomNavi.select)
+   HTML: .nav-item[data-nav] > img.nav-img--default + img.nav-img--active. 이미지가 한 장인 항목은 그대로 */
+.nav-item .nav-img--active,
+.nav-item.is-active .nav-img--default {display: none;}
+.nav-item.is-active .nav-img--active {display: block;}

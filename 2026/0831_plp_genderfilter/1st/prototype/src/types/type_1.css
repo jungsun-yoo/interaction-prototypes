@@ -1,0 +1,123 @@
+/* ════════════════════════════════════════════════════
+   type_1.css — 타임특가 PLP 화면 (헤더 · 정렬 줄 · 상품 리스트)
+   <html data-period="on|off"> 기간특가 적용 여부 / .phone.is-scrolled-down 아래로 스크롤한 상태 (type_1.js)
+   ════════════════════════════════════════════════════ */
+:root {
+  --plp-appbar-h: 52px;
+  --plp-tabs-h: 44px;
+  --plp-quick-h: 42px;
+  --plp-filter-h: 48px;
+  --plp-selected-h: 32px;   /* 선택한 필터 줄. 실제 높이는 --period(0~1)만큼 */
+  --plp-bars-h: calc(var(--plp-tabs-h) + var(--plp-quick-h) + var(--plp-filter-h) + var(--plp-selected-h) * var(--period, 1));
+}
+
+.phone button {
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.plp-header img, .plp-sort img {display: block; flex-shrink: 0;}
+
+/* 특가 적용 / 해제에 따라 바뀌는 이미지 */
+:root[data-period="on"] .is-off,
+:root[data-period="off"] .is-on {display: none;}
+
+/* ── 헤더 ── */
+.plp-header {
+  position: absolute;
+  top: var(--status-bar-h);
+  left: 0;
+  z-index: 10;
+  width: 100%;
+}
+.plp-appbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  height: var(--plp-appbar-h);
+  background: var(--mds-color-gray100);
+}
+/* 상태바 뒤 바탕: 탭 · 퀵필터가 위로 숨을 때 비치지 않게 */
+.plp-appbar::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--status-bar-h);
+  background: inherit;
+}
+.plp-bars {
+  background: var(--mds-color-gray100);
+  transition: transform 0.3s var(--mds-motion-ease);
+}
+.is-scrolled-down .plp-bars {transform: translateY(calc((var(--plp-tabs-h) + var(--plp-quick-h)) * -1));}
+
+/* 특가가 바뀌면 화면을 새로 연 것처럼 헤더 · 하단을 모션 없이 제자리로 */
+.is-resetting :is(.plp-bars, .fab, .navigation, .gender-filter, .fab-recent, .fab-top) {transition: none;}
+
+/* 가로로 긴 줄: 왼쪽 정렬, 넘치는 만큼 가로 스크롤 */
+.plp-strip {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.plp-strip::-webkit-scrollbar {display: none;}
+.plp-strip.is-dragging {cursor: grabbing;}
+
+.plp-tabs {position: relative; height: var(--plp-tabs-h);}
+.plp-tabs::after { /* 아래 구분선: 곱하기로 겹쳐 선택 탭의 검정 밑줄은 그대로 보임 */
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--mds-color-gray100);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+.plp-quick {height: var(--plp-quick-h);}
+.plp-filter {display: flex; height: var(--plp-filter-h);}
+.plp-filter-list {flex: 1; min-width: 0; margin-left: 3.9px;}
+.plp-filter-inner {position: relative; width: 719px; /* 703 + 오른쪽 여백 16 */}
+
+.plp-selected {
+  height: calc(var(--plp-selected-h) * var(--period, 1));
+  overflow: hidden;
+}
+.plp-selected-inner {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  height: var(--plp-selected-h);
+}
+
+/* 이미지 위 누르는 자리 */
+.plp-hotspot {position: absolute; top: 0; height: 100%;}
+.plp-benefit {left: 430px; width: 52px;}
+.plp-clear {left: 8px; width: 80px;}
+.plp-reset {right: 8px; width: 56px;}
+
+/* ── 본문 ── */
+.scroll-area {
+  padding-top: calc(var(--status-bar-h) + var(--plp-appbar-h) + var(--plp-bars-h));
+  padding-bottom: 95px;
+  background: var(--mds-color-white);
+  overscroll-behavior: contain;
+}
+.plp-sort {
+  display: flex;
+  justify-content: space-between;
+  height: 32px;
+  background: var(--mds-color-gray100);
+}
+.plp-list {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 375 / 1720;
+}
